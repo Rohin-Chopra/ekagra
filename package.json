@@ -1,6 +1,6 @@
 {
   "name": "ekagra",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Hyperfocus task manager in plain markdown, with a CLI for you and an MCP server for your coding agent.",
   "type": "module",
   "homepage": "https://ekagra.rohinchopra.com",
