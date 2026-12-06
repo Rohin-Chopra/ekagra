@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/Rohin-Chopra/ekagra/compare/v0.5.0...v0.5.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **ui:** crash when switching lists ([#9](https://github.com/Rohin-Chopra/ekagra/issues/9)) ([28acd16](https://github.com/Rohin-Chopra/ekagra/commit/28acd16a8ac667ae1b5ce59e3aafdfca5c946f7e))
+
 ## [0.5.0](https://github.com/Rohin-Chopra/ekagra/compare/v0.4.0...v0.5.0) (2026-12-06)
 
 
