@@ -319,7 +319,7 @@ interface NavProps {
 function LiveDot({ live }: { live: boolean }) {
   return (
     <span
-      className={cn("size-2 rounded-full", live ? "bg-tok-person" : "bg-destructive")}
+      className={cn("size-2 rounded-full", live ? "bg-tok-person" : "bg-warn")}
       title={live ? "Live: updates as soon as your files change" : "Disconnected. Is ekagra ui still running?"}
     />
   );

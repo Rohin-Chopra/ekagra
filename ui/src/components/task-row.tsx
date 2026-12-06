@@ -107,7 +107,7 @@ export function TaskRow({
                     variant="outline"
                     className={cn(
                       "font-normal text-muted-foreground",
-                      due.tone === "danger" && "border-destructive/30 bg-destructive/10 text-destructive",
+                      due.tone === "danger" && "border-overdue/25 bg-overdue/10 text-overdue",
                       due.tone === "warn" && "border-warn/30 bg-warn/10 text-warn",
                     )}
                   >
