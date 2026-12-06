@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Rohin-Chopra/ekagra/compare/v0.3.0...v0.4.0) (2026-12-06)
+
+
+### Features
+
+* **ui:** mobile-first redesign with the stock shadcn look ([#4](https://github.com/Rohin-Chopra/ekagra/issues/4)) ([ea445bd](https://github.com/Rohin-Chopra/ekagra/commit/ea445bd17dacd5f126b5e53563867c8756fc972b))
+
 ## [0.3.0](https://github.com/Rohin-Chopra/ekagra/compare/v0.2.0...v0.3.0) (2026-12-06)
 
 
