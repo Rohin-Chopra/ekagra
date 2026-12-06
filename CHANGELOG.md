@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Rohin-Chopra/ekagra/compare/v0.4.0...v0.5.0) (2026-12-06)
+
+
+### Features
+
+* **ui:** date picker, scheduling prompt, undo, and embedded fonts that load ([#7](https://github.com/Rohin-Chopra/ekagra/issues/7)) ([5ffe3e1](https://github.com/Rohin-Chopra/ekagra/commit/5ffe3e1466ea14f7e5ccaf26d294d0f63137cf36))
+
 ## [0.4.0](https://github.com/Rohin-Chopra/ekagra/compare/v0.3.0...v0.4.0) (2026-12-06)
 
 
