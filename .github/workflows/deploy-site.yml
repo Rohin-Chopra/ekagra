@@ -1,12 +1,14 @@
+# Redeploys https://ekagra.rohinchopra.com (S3 in ap-southeast-4 + CloudFront) on merges to main.
+# AWS auth is GitHub OIDC: the role only trusts this repo's `production` environment.
 name: deploy-site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "src/ui/**", "src/core/**", "infra/**", "scripts/build-site.mjs"]
+    paths: ["site/**", "src/ui/**", "src/core/**", "infra/**", "scripts/build-site.mjs", ".github/workflows/deploy-site.yml"]
   workflow_dispatch:
 
 permissions:
-  id-token: write   # OIDC to AWS, no long-lived keys
+  id-token: write # OIDC to AWS, no long-lived keys
   contents: read
 
 concurrency: deploy-site
@@ -14,12 +16,14 @@ concurrency: deploy-site
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production
+    environment:
+      name: production
+      url: https://ekagra.rohinchopra.com
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm test
@@ -28,12 +32,11 @@ jobs:
         working-directory: infra
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ap-southeast-4
+      # State lives in S3 (see infra/Pulumi.yaml) and is encrypted with KMS, so no Pulumi Cloud token is needed.
       - uses: pulumi/actions@v6
         with:
           command: up
           stack-name: prod
           work-dir: infra
-        env:
-          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}

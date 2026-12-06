@@ -4,6 +4,11 @@
   "description": "Hyperfocus task manager in plain markdown, with a CLI for you and an MCP server for your coding agent.",
   "type": "module",
   "homepage": "https://ekagra.rohinchopra.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rohin-Chopra/ekagra.git"
+  },
+  "bugs": "https://github.com/Rohin-Chopra/ekagra/issues",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -46,7 +51,7 @@
     "agent"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "license": "MIT",
   "dependencies": {
