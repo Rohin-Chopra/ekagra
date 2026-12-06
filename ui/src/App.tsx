@@ -380,7 +380,10 @@ function Sidebar({ state, view, live, go, onHelp, onWelcome }: NavProps & { onHe
 /** Phones and narrow windows: a sticky header with swipeable list chips. */
 function MobileHeader({ state, view, live, go, onWelcome }: NavProps) {
   const active = useRef<HTMLButtonElement>(null);
-  useEffect(() => active.current?.scrollIntoView?.({ inline: "center", block: "nearest" }), [view]);
+  useEffect(() => {
+    // Block body on purpose: scrollIntoView returns a Promise in newer browsers, and an effect must not return one.
+    active.current?.scrollIntoView?.({ inline: "center", block: "nearest" });
+  }, [view]);
   return (
     <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-md md:hidden">
       <div className="flex h-12 items-center justify-between px-4">

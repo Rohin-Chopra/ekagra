@@ -27,7 +27,9 @@ export function Welcome({ dir, onDone }: { dir: string | null; onDone: (added: n
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
 
   const add = async () => {
     const lines = text
