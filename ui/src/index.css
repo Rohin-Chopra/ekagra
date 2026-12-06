@@ -36,12 +36,13 @@
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.56 0.15 25);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --sidebar: oklch(0.985 0 0);
   --warn: oklch(0.6 0.13 70);
+  --overdue: oklch(0.58 0.14 45);
   --star: oklch(0.75 0.16 75);
   --tok-person: oklch(0.52 0.12 160);
   --tok-proj: oklch(0.5 0.17 295);
@@ -63,12 +64,13 @@
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: oklch(0.7 0.13 25);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --sidebar: oklch(0.18 0 0);
   --warn: oklch(0.8 0.13 75);
+  --overdue: oklch(0.76 0.13 50);
   --star: oklch(0.82 0.15 80);
   --tok-person: oklch(0.78 0.11 160);
   --tok-proj: oklch(0.76 0.13 295);
@@ -99,6 +101,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-warn: var(--warn);
+  --color-overdue: var(--overdue);
   --color-star: var(--star);
   --color-tok-person: var(--tok-person);
   --color-tok-proj: var(--tok-proj);
