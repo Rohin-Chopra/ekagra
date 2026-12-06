@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CircleHelpIcon, PlusIcon } from "lucide-react";
+import { DuePicker, prettyDate } from "@/components/due-picker";
 import { ListIcon } from "@/components/list-icon";
 import { TaskRow, type RowActions } from "@/components/task-row";
 import { Button } from "@/components/ui/button";
@@ -115,14 +116,43 @@ export default function App() {
   const selected = items[selIndex];
 
   const actions: RowActions = {
-    toggleDone: (t) => act(() => (t.done ? tasks.move(t.id, "next") : tasks.complete(t.id))),
+    toggleDone: (t) =>
+      act(async () => {
+        if (t.done) return tasks.move(t.id, "next");
+        await tasks.complete(t.id);
+        // A mis-tap on a phone shouldn't make a task vanish silently.
+        toast.success(`Done: ${t.title}`, { action: {
+            label: "Undo",
+            onClick: () =>
+              act(async () => {
+                await tasks.move(t.id, t.bucket);
+                if (t.today === state?.date) await tasks.pick(t.id); // completing clears the ☆
+              }),
+          },
+        });
+      }),
     toggleToday: (t) =>
       act(async () => {
         if (t.today === state?.date) return tasks.unpick(t.id);
         const r = await tasks.pick(t.id);
         if (r.warning) toast.warning(r.warning);
       }),
-    move: (t, list) => act(() => tasks.move(t.id, list)),
+    move: (t, list, due) =>
+      act(async () => {
+        if (due) await tasks.edit(t.id, { due });
+        await tasks.move(t.id, list);
+        const back = () =>
+          act(async () => {
+            await tasks.move(t.id, t.bucket);
+            if (due) await tasks.edit(t.id, { due: t.due ?? null });
+          });
+        toast(`Moved to ${NAMES[list]}`, { description: t.title, action: { label: "Undo", onClick: back } });
+      }),
+    setDue: (t, due) =>
+      act(async () => {
+        await tasks.edit(t.id, { due });
+        toast(due ? `Due ${prettyDate(due)}` : "Due date removed", { description: t.title });
+      }),
     save: (t, patch) => {
       setEditing(null);
       act(() => tasks.edit(t.id, patch));
@@ -236,7 +266,7 @@ export default function App() {
       <MobileHeader state={state} view={view} live={live} go={go} onWelcome={() => setMode("welcome")} />
 
       <main className="mx-auto w-full max-w-3xl min-w-0 px-4 pt-4 pb-24 sm:px-8 sm:pt-8">
-        <TodayCard state={state} actions={actions} />
+        <TodayCard state={state} editing={editing} actions={actions} />
 
         <div className="mt-8 mb-1 flex items-center justify-between gap-4">
           <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
@@ -389,7 +419,7 @@ function MobileHeader({ state, view, live, go, onWelcome }: NavProps) {
   );
 }
 
-function TodayCard({ state, actions }: { state: State; actions: RowActions }) {
+function TodayCard({ state, editing, actions }: { state: State; editing: string | null; actions: RowActions }) {
   const T = state.today;
   const empty = !T.picked.length && !T.due.length;
   return (
@@ -412,7 +442,7 @@ function TodayCard({ state, actions }: { state: State; actions: RowActions }) {
           {T.picked.length ? (
             <ul className="divide-y">
               {T.picked.map((t) => (
-                <TaskRow key={t.id} task={t} today={state.date} compact actions={actions} />
+                <TaskRow key={t.id} task={t} today={state.date} compact editing={editing === t.id} actions={actions} />
               ))}
             </ul>
           ) : (
@@ -423,7 +453,7 @@ function TodayCard({ state, actions }: { state: State; actions: RowActions }) {
               <p className="border-t bg-muted/40 px-4 py-1.5 text-xs font-medium text-muted-foreground">Due or overdue</p>
               <ul className="divide-y">
                 {T.due.map((t) => (
-                  <TaskRow key={t.id} task={t} today={state.date} compact actions={actions} />
+                  <TaskRow key={t.id} task={t} today={state.date} compact editing={editing === t.id} actions={actions} />
                 ))}
               </ul>
             </>
@@ -443,6 +473,10 @@ function AddForm({ list, inputRef, onAdded }: { list: List; inputRef: React.RefO
     if (!title.trim()) {
       setErr("Type a task first.");
       inputRef.current?.focus();
+      return;
+    }
+    if (list === "scheduled" && !due) {
+      setErr("Scheduled tasks need a date. Pick one with the Due date button.");
       return;
     }
     try {
@@ -471,15 +505,13 @@ function AddForm({ list, inputRef, onAdded }: { list: List; inputRef: React.RefO
           className="h-10 min-w-0 flex-1 text-base sm:h-9 sm:text-sm"
         />
         <div className="flex gap-2">
-          <Input
-            value={due}
-            onChange={(e) => {
-              setDue(e.target.value);
+          <DuePicker
+            value={due || undefined}
+            onChange={(d) => {
+              setDue(d ?? "");
               setErr("");
             }}
-            placeholder="Due (optional)"
-            aria-label="Due date (fri, +3d, 2026-12-20)"
-            className="h-10 min-w-0 flex-1 text-base sm:h-9 sm:w-32 sm:flex-none sm:text-sm"
+            className="h-10 min-w-0 flex-1 sm:h-9 sm:w-36 sm:flex-none"
           />
           <Button type="submit" className="h-10 sm:h-9">
             <PlusIcon />
@@ -489,8 +521,7 @@ function AddForm({ list, inputRef, onAdded }: { list: List; inputRef: React.RefO
       </div>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
         <span className="text-tok-person">@person</span> who it involves · <span className="text-tok-proj">+project</span> to group it ·{" "}
-        <span className="text-tok-tag">#tag</span> anything else. Due: <code className="font-mono">fri</code>, <code className="font-mono">+3d</code> or{" "}
-        <code className="font-mono">2026-12-20</code>
+        <span className="text-tok-tag">#tag</span> anything else
       </p>
       {err && (
         <p role="alert" className="mt-1 text-sm text-destructive">

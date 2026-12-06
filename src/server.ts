@@ -36,7 +36,7 @@ export async function startServer(
       if (method === "GET" && pathname === "/") {
         res.writeHead(200, {
           "content-type": "text/html; charset=utf-8",
-          "content-security-policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'",
+          "content-security-policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src 'self' data:",
           "cache-control": "no-store",
         });
         return res.end(PAGE);
