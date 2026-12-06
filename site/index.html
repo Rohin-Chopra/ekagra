@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ekagra · Hyperfocus. Plain-markdown tasks for you and your coding agent</title>
+<meta name="description" content="A local-first task manager. Six markdown files, a CLI, a keyboard-first web UI, and an MCP server so Claude Code or Cursor can manage your tasks.">
+<meta property="og:title" content="ekagra">
+<meta property="og:description" content="Everything written down. One thing in focus. Plain-markdown tasks for you and your coding agent.">
+<meta property="og:image" content="https://ekagra.rohinchopra.com/assets/ui.png">
+<style>
+:root{--bg:#fafaf8;--panel:#fff;--text:#1c1c1a;--muted:#5f5f5a;--faint:#9b9a93;--line:#e8e7e2;--accent:#2a56c6;--tag:#2a56c6;--proj:#6d4bb8;--person:#1f7a5a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#131312;--panel:#1a1a19;--text:#ebeae5;--muted:#a8a69f;--faint:#6e6d67;--line:#292927;--accent:#86a6ef;--tag:#86a6ef;--proj:#b39af0;--person:#6fcba5}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+header .name{font-weight:600;color:var(--text)}
+header nav a{margin-left:22px;color:var(--muted);font-size:15px}
+.hero{padding:64px 0 40px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.025em;font-weight:650;margin:0 0 18px;max-width:16ch}
+.meaning{font-size:14px;color:var(--faint);margin:0 0 14px;letter-spacing:.01em}
+.meaning span{color:var(--muted)}
+.lede{font-size:18px;color:var(--muted);max-width:54ch;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;border:1px solid var(--line);color:var(--text);background:var(--panel);font-size:15px}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn:hover{text-decoration:none;border-color:var(--faint)}
+pre,code{font-family:var(--mono)}
+code{font-size:.9em}
+pre{margin:0;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.7}
+.c{color:var(--faint)}.u{color:var(--text)}.a{color:var(--muted)}
+.tg{color:var(--tag)}.pj{color:var(--proj)}.pp{color:var(--person)}
+.shot{margin:8px 0 72px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.shot img{display:block;width:100%;height:auto}
+h2{font-size:22px;letter-spacing:-.015em;font-weight:620;margin:0 0 8px}
+section{padding:0 0 64px}
+.sub{color:var(--muted);margin:0 0 22px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.grid h3{font-size:16px;font-weight:600;margin:0 0 6px}
+.grid p{margin:0;color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{width:130px;font-family:var(--mono);font-size:14px}
+td:last-child{color:var(--muted)}
+.steps{display:grid;gap:14px}
+.tm{font-size:13px;color:var(--faint);margin:0 0 20px;max-width:70ch}
+footer{border-top:1px solid var(--line);padding:24px 0 48px;color:var(--faint);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--muted)}
+@media (max-width:720px){.grid{grid-template-columns:1fr;gap:20px}.hero{padding:36px 0 28px}header nav a{margin-left:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="name" href="/">ekagra</a>
+    <nav><a href="/demo/">Demo</a><a href="https://github.com/Rohin-Chopra/ekagra">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <p class="meaning"><span lang="sa">एकाग्र</span> · Sanskrit for one-pointed focus</p>
+    <h1>Everything written down. One thing in focus.</h1>
+    <p class="lede">A plain-markdown task manager for you and your coding agent. Capture tasks from the terminal, from a keyboard-first web UI, or by asking Claude Code or Cursor. Everything lives in six markdown files on your machine.</p>
+    <div class="cta">
+      <a class="btn primary" href="/demo/">Try the live demo</a>
+      <a class="btn" href="#install">Install</a>
+    </div>
+  </div>
+
+  <pre aria-label="Example: asking an agent to add a task"><span class="c"># in Claude Code</span>
+<span class="u">&gt; add a task to chase alex about the launch copy by friday</span>
+
+<span class="a">  add_task  title: "Chase @alex about the +launch copy"  due: "fri"</span>
+<span class="a">  Added to inbox · k3f9a2 · due Fri 11 Dec</span>
+
+<span class="c"># ~/.ekagra/inbox.md</span>
+- [ ] Chase <span class="pp">@alex</span> about the <span class="pj">+launch</span> copy due:2026-12-11 id:k3f9a2</pre>
+
+  <div style="height:28px"></div>
+  <a class="shot" href="/demo/" aria-label="Open the live demo" style="display:block">
+    <img src="/assets/ui.png" alt="The ekagra web UI: today's picks at the top, the next actions list below" width="1000" height="600" loading="lazy">
+  </a>
+
+  <section>
+    <div class="grid">
+      <div><h3>Your files</h3><p>Inbox, next, waiting, scheduled, someday, done. Plain checkbox lines you can edit by hand, diff in git and sync however you like.</p></div>
+      <div><h3>Your agent</h3><p>A built-in MCP server gives Claude Code, Cursor or any MCP client ten tools and guided prompts for planning your day and running your weekly review.</p></div>
+      <div><h3>The method</h3><p>Inspired by David Allen's <i>Getting Things Done</i>®. Capture everything, clarify it later, pick three things a day, and review weekly. The tool nudges you back when you pick too many.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p class="sub">Node 20 or newer. Your tasks never leave your machine.</p>
+    <div class="steps">
+<pre><span class="c"># the CLI, the web UI and the MCP server</span>
+npm install -g ekagra
+ekagra init
+ekagra add "Book dentist <span class="tg">#phone</span>"
+ekagra ui</pre>
+<pre><span class="c"># let Claude Code manage it</span>
+claude mcp add ekagra -- ekagra-mcp</pre>
+<pre><span class="c"># or Cursor: ~/.cursor/mcp.json</span>
+{ "mcpServers": { "ekagra": { "command": "ekagra-mcp" } } }</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>The lists</h2>
+    <p class="sub">Six lists, following the workflow from <a href="https://gettingthingsdone.com/books/"><i>Getting Things Done</i></a>.</p>
+    <table>
+      <tr><td>inbox</td><td>Everything, captured fast. Sort it later.</td></tr>
+      <tr><td>next</td><td>Concrete next actions: “Email Sam the draft”, not “Project X”.</td></tr>
+      <tr><td>waiting</td><td>Blocked on someone. Oldest shown first in review.</td></tr>
+      <tr><td>scheduled</td><td>Has a real date.</td></tr>
+      <tr><td>someday</td><td>Maybe later.</td></tr>
+      <tr><td>done</td><td>Finished, with the date.</td></tr>
+    </table>
+  </section>
+
+  <p class="tm">GTD® and Getting Things Done® are registered trademarks of the David Allen Company. ekagra is an independent project, not affiliated with or endorsed by the David Allen Company.</p>
+  <footer>
+    <span>MIT licensed · Built by <a href="https://rohinchopra.com">Rohin Chopra</a></span>
+    <span><a href="https://github.com/Rohin-Chopra/ekagra">Source</a> · <a href="/demo/">Demo</a></span>
+  </footer>
+</div>
+</body>
+</html>

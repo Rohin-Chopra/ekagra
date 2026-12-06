@@ -1,0 +1,7 @@
+config:
+  aws:region: ap-southeast-2
+  ekagra-site:zoneName: rohinchopra.com
+  ekagra-site:subdomain: ekagra
+  ekagra-site:siteDir: ../site/dist
+secretsprovider: awskms://alias/ekagra-pulumi?region=ap-southeast-2
+encryptedkey: AQICAHh8yVVLOiyqzbeZ65LMmptTYQJoseT02MKP9V6h8pg2vAH9lhqH4oPFQoDX9TtXPiVbAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM05SpGkrT+PB05NV7AgEQgDsGNh4M5bLsYWbef4NVqqzEKoTMpfZvTfV8M19ZO5YqB3NLjyKYOpFN1JiJDqQNO0ngpTBFGF9CjMSrRQ==

@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ekagra</title>
+<style>
+:root{
+  --bg:#fafaf8;--panel:#fff;--text:#1c1c1a;--muted:#686862;--faint:#9b9a93;--line:#e8e7e2;--hover:#f3f2ee;
+  --accent:#2a56c6;--accent-bg:#edf1fb;--warn:#a86a10;--warn-bg:#fbf3e4;--danger:#b8372b;
+  --tag:#2a56c6;--proj:#6d4bb8;--person:#1f7a5a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#131312;--panel:#1a1a19;--text:#ebeae5;--muted:#a19f98;--faint:#6e6d67;--line:#292927;--hover:#20201e;
+  --accent:#86a6ef;--accent-bg:#1c2436;--warn:#e2a948;--warn-bg:#2a2214;--danger:#e9776a;
+  --tag:#86a6ef;--proj:#b39af0;--person:#6fcba5;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:184px minmax(0,1fr);gap:40px;max-width:980px;margin:0 auto;padding:36px 28px 80px}
+aside{position:sticky;top:36px;align-self:start}
+.brand{font-weight:600;letter-spacing:-.01em;margin:0 0 20px 10px;display:flex;align-items:center;gap:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--person)}
+.dot.off{background:var(--danger)}
+nav{display:flex;flex-direction:column;gap:1px}
+nav button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 10px;border:0;border-radius:6px;background:none;color:var(--muted);text-align:left}
+nav button:hover{background:var(--hover);color:var(--text)}
+nav button.on{background:var(--hover);color:var(--text);font-weight:500}
+nav .n{font-variant-numeric:tabular-nums;color:var(--faint);font-size:12px}
+nav hr{border:0;border-top:1px solid var(--line);margin:8px 10px}
+.hint{margin:24px 10px 0;font-size:12px;color:var(--faint)}
+.hint button{border:0;background:none;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--muted);background:var(--panel)}
+h1{font-size:20px;font-weight:600;letter-spacing:-.015em;margin:0}
+h2{font-size:13px;font-weight:600;margin:0;color:var(--muted)}
+.head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
+.sub{color:var(--faint);font-size:13px;font-variant-numeric:tabular-nums}
+.today{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px 6px;margin:0 0 32px}
+.today .head{margin-bottom:4px}
+.today .empty{padding:8px 0 10px}
+.today .label{font-size:12px;color:var(--faint);margin:10px 0 0}
+.warn{font-size:13px;color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:6px 10px;margin:6px 0 8px}
+form.add{display:flex;gap:8px;margin:0 0 6px}
+form.add input{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 12px}
+form.add input:focus{border-color:var(--accent);outline:none}
+form.add .title{flex:1;min-width:0}
+form.add .due{width:104px}
+form.add button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+form.add button:hover{background:var(--hover)}
+.err{color:var(--danger);font-size:13px;min-height:20px;margin:0 0 6px}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:flex-start;gap:12px;padding:9px 8px;margin:0 -8px;border-radius:8px;position:relative}
+.row:hover{background:var(--hover)}
+.row.sel{background:var(--accent-bg)}
+.row+.row::before{content:"";position:absolute;left:40px;right:8px;top:0;border-top:1px solid var(--line)}
+.row:hover::before,.row:hover+.row::before,.row.sel::before,.row.sel+.row::before{border-color:transparent}
+.check{flex:none;width:18px;height:18px;margin-top:2px;border:1.5px solid var(--faint);border-radius:50%;background:none;padding:0;display:grid;place-items:center}
+.check:hover{border-color:var(--accent)}
+.done .check{background:var(--faint);border-color:var(--faint);color:var(--panel)}
+.body{flex:1;min-width:0}
+.title{overflow-wrap:anywhere}
+.done .title{color:var(--faint);text-decoration:line-through}
+.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--faint);margin-top:1px}
+.meta:empty{display:none}
+.meta .danger{color:var(--danger)}.meta .warn2{color:var(--warn)}
+.id{font-family:var(--mono);font-size:11px}
+.tok-tag{color:var(--tag)}.tok-proj{color:var(--proj)}.tok-person{color:var(--person)}
+.star{flex:none;border:0;background:none;padding:2px;color:var(--faint);opacity:0;display:grid}
+.row:hover .star,.row.sel .star,.star[aria-pressed="true"]{opacity:1}
+.star[aria-pressed="true"]{color:var(--warn)}
+.star:hover{color:var(--warn)}
+select.move{flex:none;height:26px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--muted);padding:0 4px;opacity:0}
+.row:hover select.move,.row.sel select.move,select.move:focus{opacity:1}
+.edit input{width:100%;height:30px;border:1px solid var(--accent);border-radius:6px;background:var(--panel);padding:0 8px;outline:none}
+.edit .line2{display:flex;gap:8px;margin-top:6px;align-items:center}
+.edit .line2 input{width:120px;border-color:var(--line)}
+.edit .line2 span{font-size:12px;color:var(--faint);flex:1}
+.edit .del{border:0;background:none;color:var(--danger);font-size:12px;padding:0}
+.empty{color:var(--faint);padding:14px 0}
+.section{margin:0 0 28px}
+.section .head{margin-bottom:2px}
+.section p{margin:0 0 6px;font-size:13px;color:var(--faint)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 14px;border-radius:8px;display:flex;gap:14px;align-items:center;font-size:13px}
+.toast button{border:0;background:none;color:inherit;font-weight:600;padding:0;text-decoration:underline;text-underline-offset:2px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:20px 24px;max-width:360px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.3)}
+dialog table{border-collapse:collapse;width:100%;font-size:13px}
+dialog td{padding:5px 0}dialog td:first-child{width:110px}
+dialog h2{color:var(--text);font-size:15px;margin-bottom:10px}
+[hidden]{display:none!important}
+.welcome{max-width:640px;margin:0 auto;padding:40px 24px 80px}
+.w-head{font-weight:600;display:flex;align-items:center;gap:8px;margin:0 0 56px}
+.w-mean{font-weight:400;font-size:13px;color:var(--faint);margin-left:6px}
+.w-title{font-size:32px;line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}
+.w-lede{font-size:16px;color:var(--muted);margin:0 0 44px}
+.w-lede code{font:13px var(--mono);background:var(--hover);padding:1px 6px;border-radius:4px;color:var(--text)}
+.w-step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:16px;padding:0 0 36px}
+.w-num{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted);margin-top:1px}
+.w-body h2{color:var(--text);font-size:16px;margin:0 0 4px}
+.w-body p{margin:0 0 12px;color:var(--muted)}
+.w-opt{font-weight:400;font-size:12px;color:var(--faint);margin-left:6px}
+.w-body textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 12px;font:14px/1.7 system-ui,-apple-system,sans-serif;resize:vertical;outline:none}
+.w-body textarea:focus{border-color:var(--accent)}
+.w-row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.btn{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn.primary:hover{opacity:.88;background:var(--text)}
+.w-note{font-size:13px;color:var(--faint)}
+.w-note.err{color:var(--danger)}
+.w-flow{margin:0;padding-left:18px;color:var(--muted)}
+.w-flow li{margin:0 0 6px;padding-left:2px}
+.w-flow b{color:var(--text);font-weight:600}
+.w-code{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 8px 8px 12px;margin:0 0 10px}
+.w-code code{font:13px var(--mono);overflow-x:auto;white-space:nowrap}
+.w-code button{flex:none;height:28px;padding:0 10px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.w-small{font-size:13px}
+.w-small code{font:12px var(--mono);overflow-wrap:anywhere}
+.w-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px;margin-left:44px}
+@media (max-width:720px){
+  .w-foot{margin-left:0}.w-title{font-size:26px}.w-head{margin-bottom:36px}
+  .app{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 16px 80px}
+  aside{position:static}
+  .brand{margin-left:2px}
+  nav{flex-direction:row;overflow-x:auto;gap:4px;margin:0 -16px;padding:0 16px}
+  nav button{width:auto;white-space:nowrap;gap:8px}
+  nav hr,.hint{display:none}
+  .star,select.move{opacity:1}
+  form.add .due{width:80px}
+}
+</style>
+</head>
+<body>
+<div class="welcome" id="welcome" hidden>
+  <div class="w-head"><span class="dot"></span>ekagra<span class="w-mean" lang="sa">एकाग्र · one-pointed focus</span></div>
+  <h1 class="w-title">Get everything out of your head.</h1>
+  <p class="w-lede">Your tasks live in plain markdown files<span id="wDir"></span>. Nothing leaves this machine.</p>
+  <section class="w-step">
+    <div class="w-num">1</div>
+    <div class="w-body">
+      <h2>Brain dump</h2>
+      <p>Type everything on your plate, one per line. Don't sort it yet. Use #tags, +projects and @people if you like.</p>
+      <textarea id="dump" rows="7" aria-label="Tasks, one per line" placeholder="Reply to Sam about the offsite&#10;Renew passport&#10;Fix the flaky login test #quick&#10;Quote from @builder for the deck"></textarea>
+      <div class="w-row"><button class="btn primary" id="dumpBtn" type="button">Add to inbox</button><span class="w-note" id="dumpNote" role="status"></span></div>
+    </div>
+  </section>
+  <section class="w-step">
+    <div class="w-num">2</div>
+    <div class="w-body">
+      <h2>Then, the routine</h2>
+      <ol class="w-flow">
+        <li><b>Clarify</b> each inbox item: move it to Next, Waiting, Scheduled or Someday, or delete it.</li>
+        <li><b>Pick three</b> each morning with the star. That's your day.</li>
+        <li><b>Review weekly.</b> Press <kbd>r</kbd> and work through six short sections.</li>
+      </ol>
+    </div>
+  </section>
+  <section class="w-step">
+    <div class="w-num">3</div>
+    <div class="w-body">
+      <h2>Let your coding agent help<span class="w-opt">Optional</span></h2>
+      <p>Then just ask: “add a task to chase Sam on Friday”, “plan my day”, “let's do my weekly review”.</p>
+      <div class="w-code"><code>claude mcp add ekagra -- ekagra-mcp</code><button type="button" data-copy="claude mcp add ekagra -- ekagra-mcp">Copy</button></div>
+      <p class="w-small">Cursor: add <code>{"mcpServers":{"ekagra":{"command":"ekagra-mcp"}}}</code> to <code>~/.cursor/mcp.json</code></p>
+    </div>
+  </section>
+  <div class="w-foot"><button class="btn" id="wGo" type="button">Go to the app</button><span class="w-note">Press <kbd>?</kbd> in the app for keyboard shortcuts</span></div>
+</div>
+<div class="app" id="app" hidden>
+  <aside>
+    <div class="brand" title="एकाग्र: one-pointed focus"><span class="dot" id="dot" title="Live"></span>ekagra</div>
+    <nav id="nav"></nav>
+    <p class="hint"><button id="helpbtn" type="button">Keyboard shortcuts</button> <kbd>?</kbd><br><button id="welcomeBtn" type="button">Getting started</button></p>
+  </aside>
+  <main>
+    <section class="today" id="today" aria-label="Today"></section>
+    <div class="head"><h1 id="vtitle"></h1><span class="sub" id="vcount"></span></div>
+    <form class="add" id="add" autocomplete="off">
+      <input class="title" id="addTitle" placeholder="Call @sam about +launch #phone" aria-label="New task">
+      <input class="due" id="addDue" placeholder="Due" aria-label="Due date (fri, +3d, 2026-12-20)">
+      <button type="submit">Add</button>
+    </form>
+    <div class="err" id="err" role="alert"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<dialog id="help">
+  <h2>Keyboard shortcuts</h2>
+  <table>
+    <tr><td><kbd>n</kbd> <kbd>/</kbd></td><td>New task</td></tr>
+    <tr><td><kbd>j</kbd> <kbd>k</kbd></td><td>Move selection</td></tr>
+    <tr><td><kbd>x</kbd></td><td>Complete</td></tr>
+    <tr><td><kbd>t</kbd></td><td>Pick for today</td></tr>
+    <tr><td><kbd>e</kbd> <kbd>Enter</kbd></td><td>Edit</td></tr>
+    <tr><td><kbd>Del</kbd></td><td>Delete (undoable)</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>6</kbd></td><td>Switch list</td></tr>
+    <tr><td><kbd>⇧</kbd> + <kbd>1</kbd>–<kbd>6</kbd></td><td>Move task to list</td></tr>
+    <tr><td><kbd>r</kbd></td><td>Weekly review</td></tr>
+  </table>
+</dialog>
+<script>
+"use strict";
+const LISTS = ["inbox", "next", "waiting", "scheduled", "someday", "done"];
+const NAMES = { inbox: "Inbox", next: "Next actions", waiting: "Waiting on", scheduled: "Scheduled", someday: "Someday", done: "Done", review: "Weekly review" };
+const SHORT = { inbox: "Inbox", next: "Next", waiting: "Waiting", scheduled: "Scheduled", someday: "Someday", done: "Done" };
+const EMPTY = {
+  inbox: "Inbox zero. Capture whatever's on your mind above.",
+  next: "No next actions. Clarify your inbox to fill this up.",
+  waiting: "You're not waiting on anyone.",
+  scheduled: "Nothing scheduled.",
+  someday: "Nothing parked for later.",
+  done: "Nothing finished yet.",
+};
+let S = null, R = null, view = "inbox", sel = 0, editing = null, toastTimer = null, mode = null;
+const WELCOMED = "ekagra-welcomed";
+function welcomed() { try { return localStorage.getItem(WELCOMED) === "1"; } catch { return false; } }
+function markWelcomed() { try { localStorage.setItem(WELCOMED, "1"); } catch {} }
+const $ = (s) => document.querySelector(s);
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+function svg(markup) {
+  const t = document.createElement("template");
+  t.innerHTML = markup;
+  return t.content.firstChild;
+}
+const ICON_CHECK = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2L8 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_STAR = (on) => '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+
+async function api(method, path, body) {
+  if (method !== "GET" && body === undefined) body = {};
+  const r = await fetch(path, {
+    method,
+    headers: body !== undefined ? { "content-type": "application/json" } : {},
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+
+async function load() {
+  try {
+    S = await api("GET", "/api/state");
+    if (view === "review") R = await api("GET", "/api/review");
+    render();
+  } catch (e) {
+    toast(e.message);
+  }
+}
+async function act(fn) {
+  try { await fn(); } catch (e) { toast(e.message); }
+  await load();
+}
+
+// ---------- dates ----------
+function toUTC(s) { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); }
+function diff(a, b) { return Math.round((toUTC(b) - toUTC(a)) / 86400000); }
+function short(s) { return new Date(toUTC(s)).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" }); }
+function weekday(s) { return new Date(toUTC(s)).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" }); }
+function dueLabel(due) {
+  const d = diff(S.date, due);
+  if (d < 0) return ["Overdue · " + short(due), "danger"];
+  if (d === 0) return ["Due today", "warn2"];
+  if (d === 1) return ["Due tomorrow", ""];
+  if (d < 7) return ["Due " + weekday(due), ""];
+  return ["Due " + short(due), ""];
+}
+
+// ---------- rendering ----------
+function titleNodes(t) {
+  return t.split(/(\s+)/).map((p) =>
+    /^[#+@][\w.-]+$/.test(p) ? h("span", { class: "tok-" + { "#": "tag", "+": "proj", "@": "person" }[p[0]] }, p) : p);
+}
+function items() {
+  return view === "review" ? [] : (S.lists[view] || []);
+}
+function selectedTask() {
+  return items()[sel];
+}
+
+function row(t, opts) {
+  const compact = opts && opts.compact;
+  const isSel = !compact && selectedTask() && selectedTask().id === t.id;
+  const li = h("li", {
+    class: "row" + (t.done ? " done" : "") + (isSel ? " sel" : ""),
+    "data-id": t.id,
+    onclick: (e) => { if (!e.target.closest("button,select,input") && !compact) { sel = items().findIndex((x) => x.id === t.id); render(); } },
+    ondblclick: (e) => { if (!t.done && !e.target.closest("button,select,input")) startEdit(t.id); },
+  });
+  li.append(h("button", { class: "check", type: "button", "aria-label": t.done ? "Mark not done" : "Complete", onclick: () => toggleDone(t) }, t.done ? svg(ICON_CHECK) : null));
+
+  const body = h("div", { class: "body" });
+  if (editing === t.id) body.append(editor(t));
+  else {
+    body.append(h("div", { class: "title" }, titleNodes(t.title)));
+    const meta = h("div", { class: "meta" });
+    if (t.due && !t.done) { const [txt, cls] = dueLabel(t.due); meta.append(h("span", { class: cls }, txt)); }
+    if (t.bucket === "waiting" && t.ageDays > 0) meta.append(h("span", t.ageDays >= 7 ? { class: "warn2" } : {}, "Waiting " + t.ageDays + "d"));
+    if (t.done && t.completed) meta.append(h("span", {}, "Done " + short(t.completed)));
+    if (compact) meta.append(h("span", {}, SHORT[t.bucket]));
+    if (!compact) meta.append(h("span", { class: "id" }, t.id));
+    body.append(meta);
+  }
+  li.append(body);
+
+  if (!t.done && editing !== t.id) {
+    const on = t.today === S.date;
+    const star = h("button", { class: "star", type: "button", "aria-pressed": String(on), "aria-label": on ? "Remove from today" : "Pick for today", onclick: () => toggleToday(t) });
+    star.append(svg(ICON_STAR(on)));
+    li.append(star);
+  }
+  if (!compact && editing !== t.id) {
+    const s = h("select", { class: "move", "aria-label": "Move to list", onchange: (e) => act(() => api("POST", "/api/tasks/" + t.id + "/move", { list: e.target.value })) },
+      LISTS.map((l) => h("option", { value: l, selected: l === t.bucket }, SHORT[l])));
+    li.append(s);
+  }
+  return li;
+}
+
+function editor(t) {
+  const title = h("input", { value: t.title, "aria-label": "Title" });
+  const due = h("input", { value: t.due || "", placeholder: "No due date", "aria-label": "Due date" });
+  const save = () => {
+    const patch = {};
+    if (title.value.trim() !== t.title) patch.title = title.value;
+    const d = due.value.trim();
+    if (d !== (t.due || "")) patch.due = d === "" ? null : d;
+    editing = null;
+    if (!Object.keys(patch).length) return render();
+    act(() => api("PATCH", "/api/tasks/" + t.id, patch));
+  };
+  const keys = (e) => {
+    if (e.key === "Enter") { e.preventDefault(); save(); }
+    if (e.key === "Escape") { e.preventDefault(); editing = null; render(); }
+  };
+  title.addEventListener("keydown", keys);
+  due.addEventListener("keydown", keys);
+  return h("div", { class: "edit" }, title,
+    h("div", { class: "line2" }, due, h("span", {}, "Enter to save · Esc to cancel"),
+      h("button", { class: "del", type: "button", onclick: () => remove(t) }, "Delete")));
+}
+
+function renderNav() {
+  const nav = $("#nav");
+  nav.replaceChildren(
+    ...LISTS.map((l) => h("button", { type: "button", class: view === l ? "on" : "", "aria-current": view === l ? "page" : null, onclick: () => go(l) },
+      h("span", {}, NAMES[l]), h("span", { class: "n" }, l === "done" ? "" : S.counts[l] || ""))),
+    h("hr"),
+    h("button", { type: "button", class: view === "review" ? "on" : "", onclick: () => go("review") }, h("span", {}, "Weekly review"), h("span", { class: "n" }, "r")),
+  );
+}
+
+function renderToday() {
+  const T = S.today;
+  const box = $("#today");
+  const picked = T.picked;
+  box.replaceChildren(
+    h("div", { class: "head" }, h("h2", {}, "Today"), h("span", { class: "sub" },
+      new Date(toUTC(S.date)).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }))),
+  );
+  if (picked.length > T.limit) box.append(h("div", { class: "warn" }, picked.length + " picked. Keep it to " + T.limit + " so they actually get done."));
+  if (!picked.length && !T.due.length) {
+    box.append(h("div", { class: "empty" }, "Nothing picked yet. Star up to " + T.limit + " tasks that would make today a win."));
+    return;
+  }
+  if (picked.length) box.append(h("ul", {}, picked.map((t) => row(t, { compact: true }))));
+  else box.append(h("div", { class: "empty" }, "Nothing picked yet. Star up to " + T.limit + "."));
+  if (T.due.length) {
+    box.append(h("p", { class: "label" }, "Due or overdue"));
+    box.append(h("ul", {}, T.due.map((t) => row(t, { compact: true }))));
+  }
+}
+
+function renderList() {
+  const list = items();
+  sel = Math.max(0, Math.min(sel, list.length - 1));
+  $("#vcount").textContent = view === "done" ? "Last " + list.length : list.length ? list.length + (list.length === 1 ? " task" : " tasks") : "";
+  $("#view").replaceChildren(list.length ? h("ul", {}, list.map((t) => row(t))) : h("div", { class: "empty" }, EMPTY[view]));
+}
+
+function renderReview() {
+  $("#vcount").textContent = "";
+  if (!R) return $("#view").replaceChildren(h("div", { class: "empty" }, "Loading…"));
+  const sec = (title, hint, list, empty) => h("div", { class: "section" },
+    h("div", { class: "head" }, h("h2", {}, title), h("span", { class: "sub" }, list.length || "")),
+    h("p", {}, hint),
+    list.length ? h("ul", {}, list.map((t) => row(t))) : h("div", { class: "empty" }, empty));
+  $("#view").replaceChildren(
+    sec("1  Inbox", "Make each one a next action, schedule it, delegate it, park it, or delete it.", R.inbox, "Inbox zero."),
+    sec("2  Waiting on", "Oldest first. Chase anything that's slipping.", R.waiting, "Not waiting on anyone."),
+    sec("3  Overdue", "Do it, reschedule it, or drop it.", R.overdue, "Nothing overdue."),
+    sec("4  Due in the next 7 days", "Anything to prepare for?", R.dueThisWeek, "A clear week."),
+    sec("5  Stale next actions", "Untouched for 14+ days. Still worth doing?", R.staleNext, "Nothing stale."),
+    sec("6  Someday", "Anything worth promoting to next?", R.someday, "Nothing parked."),
+  );
+}
+
+function setMode(m) {
+  mode = m;
+  $("#welcome").hidden = m !== "welcome";
+  $("#app").hidden = m !== "app";
+  if (m === "welcome") {
+    $("#wDir").textContent = S && S.dir ? " in " : "";
+    if (S && S.dir) $("#wDir").append(h("code", {}, S.dir));
+    setTimeout(() => $("#dump").focus(), 0);
+  } else render();
+}
+
+function render() {
+  if (!S) return;
+  if (mode === null) {
+    const total = Object.values(S.counts).reduce((a, b) => a + b, 0);
+    return setMode(total === 0 && !welcomed() ? "welcome" : "app");
+  }
+  if (mode !== "app") return;
+  document.title = (S.counts.inbox ? "(" + S.counts.inbox + ") " : "") + "ekagra";
+  renderNav();
+  renderToday();
+  $("#vtitle").textContent = NAMES[view];
+  $("#add").style.display = view === "review" || view === "done" ? "none" : "";
+  $("#addTitle").placeholder = view === "waiting" ? "Quote from @builder" : "Call @sam about +launch #phone";
+  view === "review" ? renderReview() : renderList();
+  if (editing) { const i = document.querySelector(".edit input"); if (i && document.activeElement !== i && !i.dataset.f) { i.dataset.f = "1"; i.focus(); i.select(); } }
+  const s = document.querySelector(".row.sel");
+  if (s && s.scrollIntoView && !editing) s.scrollIntoView({ block: "nearest" });
+}
+
+// ---------- actions ----------
+function go(v) {
+  view = v; sel = 0; editing = null;
+  if (v === "review") { R = null; load(); } else render();
+}
+function startEdit(id) { editing = id; render(); }
+function toggleDone(t) {
+  act(() => t.done ? api("POST", "/api/tasks/" + t.id + "/move", { list: "next" }) : api("POST", "/api/tasks/" + t.id + "/done"));
+}
+function toggleToday(t) {
+  act(async () => {
+    if (t.today === S.date) return api("DELETE", "/api/tasks/" + t.id + "/today");
+    const r = await api("POST", "/api/tasks/" + t.id + "/today");
+    if (r.warning) toast(r.warning);
+  });
+}
+function remove(t) {
+  editing = null;
+  act(async () => {
+    await api("DELETE", "/api/tasks/" + t.id);
+    toast("Deleted “" + t.title + "”", "Undo", () => act(() => api("POST", "/api/tasks", { title: t.title, list: t.bucket, due: t.due || undefined })));
+  });
+}
+function toast(msg, label, fn) {
+  document.querySelectorAll(".toast").forEach((n) => n.remove());
+  clearTimeout(toastTimer);
+  const el = h("div", { class: "toast", role: "status" }, h("span", {}, msg));
+  if (label) el.append(h("button", { type: "button", onclick: () => { el.remove(); fn(); } }, label));
+  document.body.append(el);
+  toastTimer = setTimeout(() => el.remove(), 5000);
+}
+
+$("#add").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const title = $("#addTitle").value.trim();
+  const due = $("#addDue").value.trim();
+  if (!title) { $("#err").textContent = "Type a task first."; $("#addTitle").focus(); return; }
+  const list = LISTS.includes(view) && view !== "done" ? view : "inbox";
+  api("POST", "/api/tasks", { title, list, due: due || undefined })
+    .then(() => { $("#addTitle").value = ""; $("#addDue").value = ""; $("#err").textContent = ""; return load(); })
+    .catch((err) => { $("#err").textContent = err.message; });
+});
+["#addTitle", "#addDue"].forEach((s) => $(s).addEventListener("input", () => { $("#err").textContent = ""; }));
+$("#helpbtn").addEventListener("click", () => $("#help").showModal());
+$("#welcomeBtn").addEventListener("click", () => setMode("welcome"));
+$("#wGo").addEventListener("click", () => { markWelcomed(); view = "inbox"; sel = 0; setMode("app"); });
+$("#dump").addEventListener("input", () => { $("#dumpNote").textContent = ""; $("#dumpNote").className = "w-note"; });
+$("#dumpBtn").addEventListener("click", async () => {
+  const note = $("#dumpNote");
+  const lines = $("#dump").value.split("\n").map((l) => l.replace(/^\s*(?:[-*]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)/, "").trim()).filter(Boolean);
+  if (!lines.length) { note.className = "w-note err"; note.textContent = "Type at least one task."; $("#dump").focus(); return; }
+  if (lines.length > 200) { note.className = "w-note err"; note.textContent = "That's a lot. Add up to 200 at a time."; return; }
+  const btn = $("#dumpBtn");
+  btn.disabled = true;
+  let added = 0;
+  try {
+    for (const title of lines) { await api("POST", "/api/tasks", { title, list: "inbox" }); added++; }
+  } catch (e) {
+    note.className = "w-note err"; note.textContent = "Added " + added + ", then: " + e.message;
+    btn.disabled = false;
+    return;
+  }
+  btn.disabled = false;
+  $("#dump").value = "";
+  markWelcomed();
+  view = "inbox"; sel = 0;
+  await load();
+  setMode("app");
+  toast("Added " + added + (added === 1 ? " task" : " tasks") + " to your inbox. Next: clarify each one.");
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const done = () => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => {});
+});
+$("#help").addEventListener("click", (e) => { if (e.target === $("#help")) $("#help").close(); });
+
+document.addEventListener("keydown", (e) => {
+  const typing = e.target.closest && e.target.closest("input,select,textarea");
+  if (e.key === "Escape" && typing) { e.target.blur(); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || !S || mode !== "app") return;
+  const t = selectedTask();
+  const digit = /^Digit([1-6])$/.exec(e.code);
+  if (digit && e.shiftKey) { if (t) { e.preventDefault(); act(() => api("POST", "/api/tasks/" + t.id + "/move", { list: LISTS[digit[1] - 1] })); } return; }
+  if (digit) { e.preventDefault(); return go(LISTS[digit[1] - 1]); }
+  switch (e.key) {
+    case "n": case "/": if (view !== "review" && view !== "done") { e.preventDefault(); $("#addTitle").focus(); } break;
+    case "j": case "ArrowDown": e.preventDefault(); sel = Math.min(sel + 1, items().length - 1); render(); break;
+    case "k": case "ArrowUp": e.preventDefault(); sel = Math.max(sel - 1, 0); render(); break;
+    case "x": if (t) toggleDone(t); break;
+    case "t": if (t && !t.done) toggleToday(t); break;
+    case "e": case "Enter": if (t && !t.done) { e.preventDefault(); startEdit(t.id); } break;
+    case "Backspace": case "Delete": if (t) { e.preventDefault(); remove(t); } break;
+    case "r": go("review"); break;
+    case "?": $("#help").showModal(); break;
+  }
+});
+
+// Live updates: the server pushes a ping whenever the markdown files change (CLI, agent or your editor).
+function connect() {
+  const es = new EventSource("/api/events");
+  es.onopen = () => { $("#dot").classList.remove("off"); $("#dot").title = "Live"; load(); };
+  es.onmessage = () => { if (!editing) load(); };
+  es.onerror = () => { $("#dot").classList.add("off"); $("#dot").title = "Disconnected. Is ekagra ui still running?"; };
+}
+window.addEventListener("focus", () => { if (!editing) load(); });
+connect();
+load();
+</script>
+</body>
+</html>

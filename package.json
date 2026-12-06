@@ -1,0 +1,64 @@
+{
+  "name": "ekagra",
+  "version": "0.1.0",
+  "description": "Hyperfocus task manager in plain markdown, with a CLI for you and an MCP server for your coding agent.",
+  "type": "module",
+  "homepage": "https://ekagra.rohinchopra.com",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "ekagra": "dist/cli.js",
+    "ek": "dist/cli.js",
+    "ekagra-mcp": "dist/mcp.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "embed": "node scripts/embed-ui.mjs",
+    "prebuild": "npm run embed",
+    "build": "tsc",
+    "pretest": "npm run embed",
+    "test": "vitest run",
+    "predev": "npm run embed",
+    "dev": "tsx src/cli.ts",
+    "dev:mcp": "tsx src/mcp.ts",
+    "prepublishOnly": "npm run build && npm test",
+    "build:site": "node scripts/build-site.mjs",
+    "prebuild:site": "npm run embed"
+  },
+  "keywords": [
+    "productivity",
+    "task-manager",
+    "todo",
+    "tasks",
+    "markdown",
+    "mcp",
+    "claude-code",
+    "cursor",
+    "agent"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "commander": "^14.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

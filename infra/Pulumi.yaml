@@ -1,0 +1,8 @@
+name: ekagra-site
+description: Landing page and live demo for ekagra at ekagra.rohinchopra.com
+runtime:
+  name: nodejs
+  options:
+    typescript: true
+backend:
+  url: s3://ekagra-pulumi-state-677065002466?region=ap-southeast-2
