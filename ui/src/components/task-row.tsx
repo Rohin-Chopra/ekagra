@@ -1,9 +1,18 @@
-import { CheckIcon, StarIcon } from "lucide-react";
+import { CheckIcon, EllipsisIcon, PencilIcon, StarIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { ListIcon } from "@/components/list-icon";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { LISTS, SHORT, type List, type Task, dueLabel, shortDate } from "@/lib/api";
 import { cn } from "cn";
 
@@ -15,7 +24,7 @@ export function TaskTitle({ title }: { title: string }) {
         if (!/^[#+@][\w.-]+$/.test(part)) return part;
         const cls = { "@": "text-tok-person", "+": "text-tok-proj", "#": "text-tok-tag" }[part[0]];
         return (
-          <span key={i} className={cls}>
+          <span key={i} className={cn("font-medium", cls)}>
             {part}
           </span>
         );
@@ -57,112 +66,130 @@ export function TaskRow({
   }, [selected, editing]);
 
   const due = t.due && !t.done ? dueLabel(today, t.due) : null;
+  const waited = t.bucket === "waiting" ? (t.ageDays ?? 0) : 0;
 
   return (
     <li
       ref={ref}
       data-id={t.id}
       onClick={(e) => {
-        if (!compact && !(e.target as HTMLElement).closest("button,input,[role=combobox],[role=listbox]")) actions.select?.(t);
+        if (!compact && !(e.target as HTMLElement).closest("button,input,[role=menu]")) actions.select?.(t);
       }}
       onDoubleClick={(e) => {
         if (!t.done && !(e.target as HTMLElement).closest("button,input")) actions.startEdit?.(t);
       }}
-      className={cn(
-        "group relative -mx-2 flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors",
-        "hover:bg-accent/70",
-        selected && "bg-accent",
-      )}
+      className={cn("group flex items-start gap-3 px-4 py-3 transition-colors", !compact && "hover:bg-muted/50", selected && "md:bg-muted/70")}
     >
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            aria-label={t.done ? "Mark not done" : "Complete"}
-            onClick={() => actions.toggleDone(t)}
-            className={cn(
-              "mt-0.5 grid size-[18px] flex-none place-items-center rounded-full border-[1.5px] border-muted-foreground/60 transition-colors",
-              "hover:border-foreground",
-              t.done && "border-muted-foreground bg-muted-foreground text-background",
-            )}
-          >
-            {t.done && <CheckIcon className="size-3" strokeWidth={3} />}
-          </button>
-        </TooltipTrigger>
-        <TooltipContent>{t.done ? "Bring it back" : "Mark as done"}</TooltipContent>
-      </Tooltip>
+      {/* A larger invisible hit area around the checkbox for touch. */}
+      <label className="-m-2.5 flex cursor-pointer p-2.5">
+        <Checkbox
+          checked={t.done}
+          onCheckedChange={() => actions.toggleDone(t)}
+          aria-label={t.done ? "Mark not done" : "Mark as done"}
+          className="mt-0.5 size-[18px] rounded-full"
+        />
+      </label>
 
       <div className="min-w-0 flex-1">
         {editing ? (
           <Editor task={t} actions={actions} />
         ) : (
           <>
-            <div className={cn("break-words text-sm leading-relaxed", t.done && "text-muted-foreground line-through")}>
+            <p className={cn("text-[15px] leading-snug break-words sm:text-sm", t.done && "text-muted-foreground line-through")}>
               <TaskTitle title={t.title} />
-            </div>
-            <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground empty:hidden">
-              {due && <span className={cn(due.tone === "danger" && "text-destructive", due.tone === "warn" && "text-warn")}>{due.text}</span>}
-              {t.bucket === "waiting" && (t.ageDays ?? 0) > 0 && (
-                <span className={cn((t.ageDays ?? 0) >= 7 && "text-warn")}>Waiting {t.ageDays}d</span>
-              )}
-              {t.done && t.completed && <span>Done {shortDate(t.completed)}</span>}
-              {compact && <span>{SHORT[t.bucket]}</span>}
-              {!compact && (
-                <span className="hidden font-mono text-[11px] group-hover:inline" title="Task ID, for the CLI">
-                  {t.id}
-                </span>
-              )}
-            </div>
+            </p>
+            {(due || waited > 0 || (t.done && t.completed) || compact) && (
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {due && (
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      "font-normal text-muted-foreground",
+                      due.tone === "danger" && "border-destructive/30 bg-destructive/10 text-destructive",
+                      due.tone === "warn" && "border-warn/30 bg-warn/10 text-warn",
+                    )}
+                  >
+                    {due.text}
+                  </Badge>
+                )}
+                {waited > 0 && (
+                  <Badge variant="outline" className={cn("font-normal text-muted-foreground", waited >= 7 && "border-warn/30 bg-warn/10 text-warn")}>
+                    Waiting {waited}d
+                  </Badge>
+                )}
+                {t.done && t.completed && (
+                  <Badge variant="outline" className="font-normal text-muted-foreground">
+                    Done {shortDate(t.completed)}
+                  </Badge>
+                )}
+                {compact && (
+                  <Badge variant="secondary" className="gap-1 font-normal text-muted-foreground">
+                    <ListIcon list={t.bucket} className="size-3" />
+                    {SHORT[t.bucket]}
+                  </Badge>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>
 
-      {!t.done && !editing && (
-        <Tooltip>
-          <TooltipTrigger asChild>
+      {!editing && (
+        <div className="-my-1.5 -mr-2 flex flex-none items-center">
+          {!t.done && (
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               aria-pressed={picked}
               aria-label={picked ? "Remove from today" : "Focus on this today"}
+              title={picked ? "Remove from today" : "Focus on this today"}
               onClick={() => actions.toggleToday(t)}
               className={cn(
-                "-my-1 text-muted-foreground hover:text-star",
-                picked ? "text-star" : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100",
+                "size-9 text-muted-foreground hover:text-star",
+                picked ? "text-star" : "sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100",
                 selected && "sm:opacity-100",
               )}
             >
-              <StarIcon className={cn("size-4", picked && "fill-current")} />
+              <StarIcon className={cn("size-[18px]", picked && "fill-current")} />
             </Button>
-          </TooltipTrigger>
-          <TooltipContent>{picked ? "Remove from today" : "Focus on this today"}</TooltipContent>
-        </Tooltip>
-      )}
-
-      {!compact && !editing && (
-        <Select value={t.bucket} onValueChange={(v) => actions.move(t, v as List)}>
-          <SelectTrigger
-            size="sm"
-            aria-label="Move to another list"
-            title="Move to another list"
-            className={cn(
-              "-my-1 h-7 w-[118px] flex-none text-xs",
-              "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 data-[state=open]:opacity-100",
-              selected && "sm:opacity-100",
-            )}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="end">
-            {LISTS.map((l) => (
-              <SelectItem key={l} value={l} className="text-xs">
-                {SHORT[l]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          )}
+          {!compact && <RowMenu task={t} actions={actions} />}
+        </div>
       )}
     </li>
+  );
+}
+
+function RowMenu({ task: t, actions }: { task: Task; actions: RowActions }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Task actions" title="Move, edit or delete" className="size-9 text-muted-foreground">
+          <EllipsisIcon className="size-[18px]" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Move to</DropdownMenuLabel>
+        {LISTS.map((l) => (
+          <DropdownMenuItem key={l} disabled={l === t.bucket} onSelect={() => actions.move(t, l)}>
+            <ListIcon list={l} />
+            {SHORT[l]}
+            {l === t.bucket && <CheckIcon className="ml-auto" />}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        {!t.done && (
+          <DropdownMenuItem onSelect={() => actions.startEdit?.(t)}>
+            <PencilIcon />
+            Edit
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem variant="destructive" onSelect={() => actions.remove(t)}>
+          <Trash2Icon />
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -195,17 +222,14 @@ function Editor({ task: t, actions }: { task: Task; actions: RowActions }) {
 
   return (
     <div className="space-y-2">
-      <Input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={keys} aria-label="Title" className="h-8" />
+      <Input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={keys} aria-label="Title" />
       <div className="flex flex-wrap items-center gap-2">
-        <Input value={due} onChange={(e) => setDue(e.target.value)} onKeyDown={keys} placeholder="No due date" aria-label="Due date" className="h-8 w-36" />
+        <Input value={due} onChange={(e) => setDue(e.target.value)} onKeyDown={keys} placeholder="Due date" aria-label="Due date" className="w-32" />
         <Button size="sm" onClick={save}>
           Save
         </Button>
         <Button size="sm" variant="ghost" onClick={() => actions.stopEdit?.()}>
           Cancel
-        </Button>
-        <Button size="sm" variant="ghost" className="ml-auto text-destructive hover:text-destructive" onClick={() => actions.remove(t)}>
-          Delete
         </Button>
       </div>
     </div>
