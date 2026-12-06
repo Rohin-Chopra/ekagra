@@ -133,7 +133,7 @@ const headers = new aws.cloudfront.ResponseHeadersPolicy("security", {
     referrerPolicy: { referrerPolicy: "strict-origin-when-cross-origin", override: true },
     contentSecurityPolicy: {
       contentSecurityPolicy:
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       override: true,
     },
   },

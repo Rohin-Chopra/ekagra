@@ -1,4 +1,5 @@
-import { CheckIcon, EllipsisIcon, PencilIcon, StarIcon, Trash2Icon } from "lucide-react";
+import { CalendarIcon, CheckIcon, EllipsisIcon, PencilIcon, StarIcon, Trash2Icon } from "lucide-react";
+import { DueDialog, DuePicker } from "@/components/due-picker";
 import { useEffect, useRef, useState } from "react";
 import { ListIcon } from "@/components/list-icon";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +37,8 @@ export function TaskTitle({ title }: { title: string }) {
 export interface RowActions {
   toggleDone: (t: Task) => void;
   toggleToday: (t: Task) => void;
-  move: (t: Task, list: List) => void;
+  move: (t: Task, list: List, due?: string) => void;
+  setDue: (t: Task, due: string | null) => void;
   save: (t: Task, patch: { title?: string; due?: string | null }) => void;
   remove: (t: Task) => void;
   select?: (t: Task) => void;
@@ -153,7 +155,7 @@ export function TaskRow({
               <StarIcon className={cn("size-[18px]", picked && "fill-current")} />
             </Button>
           )}
-          {!compact && <RowMenu task={t} actions={actions} />}
+          <RowMenu task={t} actions={actions} />
         </div>
       )}
     </li>
@@ -161,35 +163,66 @@ export function TaskRow({
 }
 
 function RowMenu({ task: t, actions }: { task: Task; actions: RowActions }) {
+  // "due": change the due date. "schedule": moving to Scheduled needs a date first.
+  const [dialog, setDialog] = useState<"due" | "schedule" | null>(null);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Task actions" title="Move, edit or delete" className="size-9 text-muted-foreground">
-          <EllipsisIcon className="size-[18px]" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Move to</DropdownMenuLabel>
-        {LISTS.map((l) => (
-          <DropdownMenuItem key={l} disabled={l === t.bucket} onSelect={() => actions.move(t, l)}>
-            <ListIcon list={l} />
-            {SHORT[l]}
-            {l === t.bucket && <CheckIcon className="ml-auto" />}
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label="Task actions" title="Move, reschedule, edit or delete" className="size-9 text-muted-foreground">
+            <EllipsisIcon className="size-[18px]" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Move to</DropdownMenuLabel>
+          {LISTS.map((l) => (
+            <DropdownMenuItem
+              key={l}
+              disabled={l === t.bucket}
+              onSelect={() => (l === "scheduled" && !t.due ? setDialog("schedule") : actions.move(t, l))}
+            >
+              <ListIcon list={l} />
+              {SHORT[l]}
+              {l === "scheduled" && !t.due && l !== t.bucket && <span className="ml-auto text-xs text-muted-foreground">pick date</span>}
+              {l === t.bucket && <CheckIcon className="ml-auto" />}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
+          {!t.done && (
+            <DropdownMenuItem onSelect={() => setDialog("due")}>
+              <CalendarIcon />
+              {t.due ? "Change due date" : "Add due date"}
+            </DropdownMenuItem>
+          )}
+          {!t.done && (
+            <DropdownMenuItem onSelect={() => actions.startEdit?.(t)}>
+              <PencilIcon />
+              Edit
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem variant="destructive" onSelect={() => actions.remove(t)}>
+            <Trash2Icon />
+            Delete
           </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        {!t.done && (
-          <DropdownMenuItem onSelect={() => actions.startEdit?.(t)}>
-            <PencilIcon />
-            Edit
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem variant="destructive" onSelect={() => actions.remove(t)}>
-          <Trash2Icon />
-          Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DueDialog
+        open={dialog !== null}
+        onOpenChange={(o) => !o && setDialog(null)}
+        value={t.due}
+        title={dialog === "schedule" ? "Schedule for when?" : "Due date"}
+        description={
+          dialog === "schedule"
+            ? "Scheduled tasks wait until their date, then show up in Today."
+            : "Shows up in Today when it's due, and turns red if it's overdue."
+        }
+        onPick={(d) => {
+          if (dialog === "schedule") {
+            if (d) actions.move(t, "scheduled", d);
+          } else actions.setDue(t, d);
+        }}
+      />
+    </>
   );
 }
 
@@ -224,7 +257,7 @@ function Editor({ task: t, actions }: { task: Task; actions: RowActions }) {
     <div className="space-y-2">
       <Input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={keys} aria-label="Title" />
       <div className="flex flex-wrap items-center gap-2">
-        <Input value={due} onChange={(e) => setDue(e.target.value)} onKeyDown={keys} placeholder="Due date" aria-label="Due date" className="w-32" />
+        <DuePicker value={due || undefined} onChange={(d) => setDue(d ?? "")} className="h-8" />
         <Button size="sm" onClick={save}>
           Save
         </Button>
