@@ -52,6 +52,10 @@ form.add .due{width:104px}
 form.add button{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 form.add button:hover{background:var(--hover)}
 .err{color:var(--danger);font-size:13px;min-height:20px;margin:0 0 6px}
+.desc{margin:-6px 0 14px;font-size:13px;color:var(--muted);max-width:60ch}
+.desc:empty{display:none}
+.tips{margin:0 0 2px;font-size:12px;color:var(--faint)}
+.tips code{font:11px var(--mono)}
 ul{list-style:none;margin:0;padding:0}
 .row{display:flex;align-items:flex-start;gap:12px;padding:9px 8px;margin:0 -8px;border-radius:8px;position:relative}
 .row:hover{background:var(--hover)}
@@ -67,7 +71,8 @@ ul{list-style:none;margin:0;padding:0}
 .meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--faint);margin-top:1px}
 .meta:empty{display:none}
 .meta .danger{color:var(--danger)}.meta .warn2{color:var(--warn)}
-.id{font-family:var(--mono);font-size:11px}
+.id{font-family:var(--mono);font-size:11px;display:none}
+.row:hover .id,.row.sel .id{display:inline}
 .tok-tag{color:var(--tag)}.tok-proj{color:var(--proj)}.tok-person{color:var(--person)}
 .star{flex:none;border:0;background:none;padding:2px;color:var(--faint);opacity:0;display:grid}
 .row:hover .star,.row.sel .star,.star[aria-pressed="true"]{opacity:1}
@@ -153,9 +158,10 @@ dialog h2{color:var(--text);font-size:15px;margin-bottom:10px}
     <div class="w-body">
       <h2>Then, the routine</h2>
       <ol class="w-flow">
-        <li><b>Clarify</b> each inbox item: move it to Next, Waiting, Scheduled or Someday, or delete it.</li>
-        <li><b>Pick three</b> each morning with the star. That's your day.</li>
-        <li><b>Review weekly.</b> Press <kbd>r</kbd> and work through six short sections.</li>
+        <li><b>Sort your inbox.</b> Everything new lands in the Inbox. Move each task to the list where it belongs:
+          <b>To do</b> (you can start it now), <b>Scheduled</b> (not until a date), <b>Waiting on others</b> (someone else has the ball) or <b>Someday</b> (just an idea). Or delete it.</li>
+        <li><b>Pick three</b> each morning with the ☆. Those are your focus for today.</li>
+        <li><b>Review weekly.</b> Press <kbd>r</kbd> once a week and spend 10 minutes tidying up.</li>
       </ol>
     </div>
   </section>
@@ -179,11 +185,13 @@ dialog h2{color:var(--text);font-size:15px;margin-bottom:10px}
   <main>
     <section class="today" id="today" aria-label="Today"></section>
     <div class="head"><h1 id="vtitle"></h1><span class="sub" id="vcount"></span></div>
+    <p class="desc" id="vdesc"></p>
     <form class="add" id="add" autocomplete="off">
       <input class="title" id="addTitle" placeholder="Call @sam about +launch #phone" aria-label="New task">
-      <input class="due" id="addDue" placeholder="Due" aria-label="Due date (fri, +3d, 2026-12-20)">
+      <input class="due" id="addDue" placeholder="Due date" aria-label="Due date (fri, +3d, 2026-12-20)">
       <button type="submit">Add</button>
     </form>
+    <p class="tips" id="tips">Optional: <span class="tok-person">@person</span> for who it involves, <span class="tok-proj">+project</span> to group it, <span class="tok-tag">#tag</span> for anything else. Due date: <code>fri</code>, <code>+3d</code> or <code>2026-12-20</code>.</p>
     <div class="err" id="err" role="alert"></div>
     <div id="view"></div>
   </main>
@@ -205,14 +213,24 @@ dialog h2{color:var(--text);font-size:15px;margin-bottom:10px}
 <script>
 "use strict";
 const LISTS = ["inbox", "next", "waiting", "scheduled", "someday", "done"];
-const NAMES = { inbox: "Inbox", next: "Next actions", waiting: "Waiting on", scheduled: "Scheduled", someday: "Someday", done: "Done", review: "Weekly review" };
-const SHORT = { inbox: "Inbox", next: "Next", waiting: "Waiting", scheduled: "Scheduled", someday: "Someday", done: "Done" };
+const NAMES = { inbox: "Inbox", next: "To do", waiting: "Waiting on others", scheduled: "Scheduled", someday: "Someday", done: "Done", review: "Weekly review" };
+const SHORT = { inbox: "Inbox", next: "To do", waiting: "Waiting", scheduled: "Scheduled", someday: "Someday", done: "Done" };
+// One plain sentence per list, shown under its title and as the sidebar tooltip.
+const DESC = {
+  inbox: "New tasks land here first. Don't overthink adding them. Later, use the menu on each task to move it to the right list.",
+  next: "Things you can start now. This is your real to-do list.",
+  waiting: "The ball is in someone else's court, like a reply or a quote. You'll see how long you've been waiting.",
+  scheduled: "Can't or shouldn't start until a set date. Give it a due date and it shows up in Today when it's due.",
+  someday: "Ideas and maybes you're not committing to yet. Check them in the weekly review.",
+  done: "What you've finished. Click the circle to bring a task back.",
+  review: "Once a week, about 10 minutes. Go top to bottom and tidy each section so your lists stay trustworthy.",
+};
 const EMPTY = {
-  inbox: "Inbox zero. Capture whatever's on your mind above.",
-  next: "No next actions. Clarify your inbox to fill this up.",
+  inbox: "Empty. Anything on your mind? Type it above.",
+  next: "Nothing to do yet. Add a task above, or move one here from the Inbox.",
   waiting: "You're not waiting on anyone.",
   scheduled: "Nothing scheduled.",
-  someday: "Nothing parked for later.",
+  someday: "No maybes parked here.",
   done: "Nothing finished yet.",
 };
 let S = null, R = null, view = "inbox", sel = 0, editing = null, toastTimer = null, mode = null;
@@ -324,7 +342,7 @@ function row(t, opts) {
     li.append(star);
   }
   if (!compact && editing !== t.id) {
-    const s = h("select", { class: "move", "aria-label": "Move to list", onchange: (e) => act(() => api("POST", "/api/tasks/" + t.id + "/move", { list: e.target.value })) },
+    const s = h("select", { class: "move", "aria-label": "Move to list", title: "Move to another list", onchange: (e) => act(() => api("POST", "/api/tasks/" + t.id + "/move", { list: e.target.value })) },
       LISTS.map((l) => h("option", { value: l, selected: l === t.bucket }, SHORT[l])));
     li.append(s);
   }
@@ -357,10 +375,10 @@ function editor(t) {
 function renderNav() {
   const nav = $("#nav");
   nav.replaceChildren(
-    ...LISTS.map((l) => h("button", { type: "button", class: view === l ? "on" : "", "aria-current": view === l ? "page" : null, onclick: () => go(l) },
+    ...LISTS.map((l) => h("button", { type: "button", title: DESC[l], class: view === l ? "on" : "", "aria-current": view === l ? "page" : null, onclick: () => go(l) },
       h("span", {}, NAMES[l]), h("span", { class: "n" }, l === "done" ? "" : S.counts[l] || ""))),
     h("hr"),
-    h("button", { type: "button", class: view === "review" ? "on" : "", onclick: () => go("review") }, h("span", {}, "Weekly review"), h("span", { class: "n" }, "r")),
+    h("button", { type: "button", title: DESC.review, class: view === "review" ? "on" : "", onclick: () => go("review") }, h("span", {}, "Weekly review"), h("span", { class: "n" }, "r")),
   );
 }
 
@@ -374,11 +392,11 @@ function renderToday() {
   );
   if (picked.length > T.limit) box.append(h("div", { class: "warn" }, picked.length + " picked. Keep it to " + T.limit + " so they actually get done."));
   if (!picked.length && !T.due.length) {
-    box.append(h("div", { class: "empty" }, "Nothing picked yet. Star up to " + T.limit + " tasks that would make today a win."));
+    box.append(h("div", { class: "empty" }, "Your focus for today. Tap the ☆ on up to " + T.limit + " tasks that would make today a win. Anything due shows up here too."));
     return;
   }
   if (picked.length) box.append(h("ul", {}, picked.map((t) => row(t, { compact: true }))));
-  else box.append(h("div", { class: "empty" }, "Nothing picked yet. Star up to " + T.limit + "."));
+  else box.append(h("div", { class: "empty" }, "Tap the ☆ on up to " + T.limit + " tasks to focus on today."));
   if (T.due.length) {
     box.append(h("p", { class: "label" }, "Due or overdue"));
     box.append(h("ul", {}, T.due.map((t) => row(t, { compact: true }))));
@@ -400,12 +418,12 @@ function renderReview() {
     h("p", {}, hint),
     list.length ? h("ul", {}, list.map((t) => row(t))) : h("div", { class: "empty" }, empty));
   $("#view").replaceChildren(
-    sec("1  Inbox", "Make each one a next action, schedule it, delegate it, park it, or delete it.", R.inbox, "Inbox zero."),
-    sec("2  Waiting on", "Oldest first. Chase anything that's slipping.", R.waiting, "Not waiting on anyone."),
-    sec("3  Overdue", "Do it, reschedule it, or drop it.", R.overdue, "Nothing overdue."),
+    sec("1  Empty the inbox", "For each task: move it to To do, Scheduled, Waiting or Someday, or delete it.", R.inbox, "Inbox is empty."),
+    sec("2  Waiting on others", "Oldest first. Send a nudge for anything that's taking too long.", R.waiting, "Not waiting on anyone."),
+    sec("3  Overdue", "Do it, give it a new date, or drop it.", R.overdue, "Nothing overdue."),
     sec("4  Due in the next 7 days", "Anything to prepare for?", R.dueThisWeek, "A clear week."),
-    sec("5  Stale next actions", "Untouched for 14+ days. Still worth doing?", R.staleNext, "Nothing stale."),
-    sec("6  Someday", "Anything worth promoting to next?", R.someday, "Nothing parked."),
+    sec("5  Old to-dos", "On your To do list for 14+ days without moving. Still worth doing?", R.staleNext, "Nothing stale."),
+    sec("6  Someday", "Anything you're ready to move to To do?", R.someday, "No maybes parked."),
   );
 }
 
@@ -431,7 +449,8 @@ function render() {
   renderNav();
   renderToday();
   $("#vtitle").textContent = NAMES[view];
-  $("#add").style.display = view === "review" || view === "done" ? "none" : "";
+  $("#vdesc").textContent = DESC[view] || "";
+  $("#add").style.display = $("#tips").style.display = view === "review" || view === "done" ? "none" : "";
   $("#addTitle").placeholder = view === "waiting" ? "Quote from @builder" : "Call @sam about +launch #phone";
   view === "review" ? renderReview() : renderList();
   if (editing) { const i = document.querySelector(".edit input"); if (i && document.activeElement !== i && !i.dataset.f) { i.dataset.f = "1"; i.focus(); i.select(); } }
@@ -507,7 +526,7 @@ $("#dumpBtn").addEventListener("click", async () => {
   view = "inbox"; sel = 0;
   await load();
   setMode("app");
-  toast("Added " + added + (added === 1 ? " task" : " tasks") + " to your inbox. Next: clarify each one.");
+  toast("Added " + added + (added === 1 ? " task" : " tasks") + " to your Inbox. Next: move each one to the list where it belongs.");
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-copy]");

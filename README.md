@@ -30,11 +30,11 @@ Requires Node 20+. (Not on npm yet. Until then: clone, `npm i && npm run build &
 
 | List | What goes in it |
 |---|---|
-| `inbox` | Everything, captured fast. Don't sort while capturing. |
-| `next` | Concrete next actions: "Email Sam the draft", not "Project X". |
-| `waiting` | Blocked on someone. Put `@person` in the title. |
-| `scheduled` | Has a real date. |
-| `someday` | Maybe later. |
+| `inbox` | New tasks land here first. Add without thinking, sort later. |
+| `next` | Shown as **To do** in the web UI. Things you can start right now: "Email Sam the draft", not "Project X". |
+| `waiting` | Someone else has the ball. Put `@person` in the title. |
+| `scheduled` | Not until a set date. Shows up in Today when due. |
+| `someday` | Ideas and maybes you're not committing to yet. |
 | `done` | Finished. |
 
 ## CLI
