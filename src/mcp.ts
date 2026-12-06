@@ -5,11 +5,12 @@ import { z } from "zod";
 import { Ekagra } from "./core/ekagra.js";
 import { Store, resolveDir } from "./core/store.js";
 import { BUCKETS } from "./core/task.js";
+import { VERSION } from "./version.js";
 
 const store = new Store(resolveDir());
 const gtd = new Ekagra(store);
 
-const server = new McpServer({ name: "ekagra", version: "0.1.0" });
+const server = new McpServer({ name: "ekagra", version: VERSION });
 
 const list = z
   .enum(BUCKETS)
