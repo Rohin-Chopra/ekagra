@@ -3,58 +3,76 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui "neutral" theme, plus three token colours for @person, +project and #tag. */
+/* Geist, Latin subset only, inlined into the single-file build (no network fonts: the app works offline). */
+@font-face {
+  font-family: "Geist Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/* shadcn/ui default "neutral" theme, plus colours for @person, +project, #tag, the star and warnings. */
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.985 0.002 90);
-  --foreground: oklch(0.205 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.205 0 0);
+  --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.002 90);
+  --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.96 0.002 90);
-  --muted-foreground: oklch(0.52 0.005 90);
-  --accent: oklch(0.95 0.003 90);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.55 0.2 27);
-  --border: oklch(0.92 0.003 90);
-  --input: oklch(0.92 0.003 90);
-  --ring: oklch(0.6 0.12 260);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
   --warn: oklch(0.6 0.13 70);
-  --star: oklch(0.72 0.15 75);
-  --tok-person: oklch(0.5 0.1 160);
-  --tok-proj: oklch(0.5 0.15 295);
-  --tok-tag: oklch(0.5 0.15 260);
+  --star: oklch(0.75 0.16 75);
+  --tok-person: oklch(0.52 0.12 160);
+  --tok-proj: oklch(0.5 0.17 295);
+  --tok-tag: oklch(0.5 0.17 260);
 }
 
 .dark {
-  --background: oklch(0.17 0.002 90);
-  --foreground: oklch(0.93 0.004 90);
-  --card: oklch(0.205 0.002 90);
-  --card-foreground: oklch(0.93 0.004 90);
-  --popover: oklch(0.22 0.002 90);
-  --popover-foreground: oklch(0.93 0.004 90);
-  --primary: oklch(0.93 0.004 90);
-  --primary-foreground: oklch(0.2 0 0);
-  --secondary: oklch(0.26 0.003 90);
-  --secondary-foreground: oklch(0.93 0.004 90);
-  --muted: oklch(0.26 0.003 90);
-  --muted-foreground: oklch(0.68 0.006 90);
-  --accent: oklch(0.25 0.003 90);
-  --accent-foreground: oklch(0.93 0.004 90);
-  --destructive: oklch(0.68 0.17 25);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.7 0.1 260);
-  --warn: oklch(0.78 0.12 75);
-  --star: oklch(0.8 0.14 80);
-  --tok-person: oklch(0.78 0.1 160);
-  --tok-proj: oklch(0.76 0.12 295);
-  --tok-tag: oklch(0.74 0.11 260);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.18 0 0);
+  --warn: oklch(0.8 0.13 75);
+  --star: oklch(0.82 0.15 80);
+  --tok-person: oklch(0.78 0.11 160);
+  --tok-proj: oklch(0.76 0.13 295);
+  --tok-tag: oklch(0.74 0.12 260);
 }
 
 @theme inline {
@@ -85,6 +103,9 @@
   --color-tok-person: var(--tok-person);
   --color-tok-proj: var(--tok-proj);
   --color-tok-tag: var(--tok-tag);
+  --color-sidebar: var(--sidebar);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
@@ -93,6 +114,5 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   }
 }

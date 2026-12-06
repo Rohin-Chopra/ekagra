@@ -20,8 +20,8 @@ const bundle = await build({
 });
 const demoJs = bundle.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 
-const banner = `<div class="demo-bar"><span><b>Live demo.</b> Changes stay in this browser.</span><span><button id="demo-reset" type="button">Reset</button><a href="/">Install it</a></span></div>
-<style>.demo-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 20px;font:13px/1.5 ui-sans-serif,system-ui,sans-serif;border-bottom:1px solid var(--border);background:var(--card);color:var(--muted-foreground)}.demo-bar b{color:var(--foreground);font-weight:600}.demo-bar button,.demo-bar a{border:0;background:none;padding:0;margin-left:16px;color:var(--foreground);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}</style>`;
+const banner = `<div class="demo-bar"><span class="demo-msg"><b>Live demo</b><span class="demo-sub"> · changes stay in this browser</span></span><span class="demo-links"><button id="demo-reset" type="button">Reset</button><a href="/">Install</a></span></div>
+<style>:root{--demo-bar:37px}.demo-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;height:36px;padding:0 16px;font:13px/1 "Geist Variable",ui-sans-serif,system-ui,sans-serif;border-bottom:1px solid var(--border);background:var(--muted);color:var(--muted-foreground);white-space:nowrap}.demo-msg{overflow:hidden;text-overflow:ellipsis}.demo-bar b{color:var(--foreground);font-weight:600}.demo-links{display:flex;gap:16px}.demo-bar button,.demo-bar a{border:0;background:none;padding:0;color:var(--foreground);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}@media (max-width:420px){.demo-sub{display:none}}</style>`;
 
 // The UI is the same single-file build the CLI embeds (ui/dist/index.html). The demo shim is a
 // classic script placed before the app's module script, so it patches fetch/EventSource first.

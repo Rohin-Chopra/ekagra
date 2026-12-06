@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { CircleHelpIcon, PlusIcon } from "lucide-react";
+import { ListIcon } from "@/components/list-icon";
 import { TaskRow, type RowActions } from "@/components/task-row";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
@@ -225,33 +228,39 @@ export default function App() {
     );
   }
 
-  return (
-    <div className="mx-auto grid max-w-5xl gap-5 px-4 pt-5 pb-20 sm:px-7 sm:pt-9 md:grid-cols-[192px_minmax(0,1fr)] md:gap-10">
-      <Sidebar state={state} view={view} live={live} go={go} onHelp={() => setHelp(true)} onWelcome={() => setMode("welcome")} />
+  const count = view === "done" ? `Last ${items.length}` : view !== "review" && items.length ? `${items.length} ${items.length === 1 ? "task" : "tasks"}` : "";
 
-      <main className="min-w-0">
+  return (
+    <div className="min-h-svh md:grid md:grid-cols-[232px_minmax(0,1fr)]">
+      <Sidebar state={state} view={view} live={live} go={go} onHelp={() => setHelp(true)} onWelcome={() => setMode("welcome")} />
+      <MobileHeader state={state} view={view} live={live} go={go} onWelcome={() => setMode("welcome")} />
+
+      <main className="mx-auto w-full max-w-3xl min-w-0 px-4 pt-4 pb-24 sm:px-8 sm:pt-8">
         <TodayCard state={state} actions={actions} />
 
-        <div className="mb-1 flex items-baseline justify-between gap-4">
-          <h1 className="text-xl font-semibold tracking-tight">{NAMES[view]}</h1>
-          <span className="text-sm text-muted-foreground tabular-nums">
-            {view === "done" ? `Last ${items.length}` : view !== "review" && items.length ? `${items.length} ${items.length === 1 ? "task" : "tasks"}` : ""}
-          </span>
+        <div className="mt-8 mb-1 flex items-center justify-between gap-4">
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            <ListIcon list={view} className="size-5 text-muted-foreground" />
+            {NAMES[view]}
+          </h1>
+          {count && <span className="text-sm text-muted-foreground tabular-nums">{count}</span>}
         </div>
-        <p className="mb-4 max-w-[60ch] text-sm text-muted-foreground">{DESC[view]}</p>
+        <p className="mb-4 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">{DESC[view]}</p>
 
         {view !== "review" && view !== "done" && <AddForm list={view} inputRef={addRef} onAdded={load} />}
 
         {view === "review" ? (
           <ReviewView review={review} date={state.date} actions={actions} />
         ) : items.length ? (
-          <ul className="mt-2">
-            {items.map((t, i) => (
-              <TaskRow key={t.id} task={t} today={state.date} selected={i === selIndex} editing={editing === t.id} actions={actions} />
-            ))}
-          </ul>
+          <Card className="gap-0 overflow-hidden py-0">
+            <ul className="divide-y">
+              {items.map((t, i) => (
+                <TaskRow key={t.id} task={t} today={state.date} selected={i === selIndex} editing={editing === t.id} actions={actions} />
+              ))}
+            </ul>
+          </Card>
         ) : (
-          <p className="py-4 text-sm text-muted-foreground">{EMPTY[view]}</p>
+          <EmptyState view={view} />
         )}
       </main>
 
@@ -260,97 +269,159 @@ export default function App() {
   );
 }
 
-function Sidebar({
-  state,
-  view,
-  live,
-  go,
-  onHelp,
-  onWelcome,
-}: {
+function EmptyState({ view }: { view: View }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-10 text-center">
+      <ListIcon list={view} className="size-6 text-muted-foreground" />
+      <p className="text-sm text-muted-foreground">{EMPTY[view as List]}</p>
+    </div>
+  );
+}
+
+interface NavProps {
   state: State;
   view: View;
   live: boolean;
   go: (v: View) => void;
-  onHelp: () => void;
   onWelcome: () => void;
-}) {
-  const item = (v: View, count: React.ReactNode) => (
-    <Button
-      key={v}
-      variant="ghost"
-      size="sm"
-      title={DESC[v]}
-      aria-current={view === v ? "page" : undefined}
-      onClick={() => go(v)}
-      className={cn(
-        "justify-between gap-3 font-normal text-muted-foreground md:w-full",
-        view === v && "bg-accent font-medium text-foreground",
-      )}
-    >
-      <span>{NAMES[v]}</span>
-      <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
-    </Button>
-  );
+}
 
+function LiveDot({ live }: { live: boolean }) {
   return (
-    <aside className="md:sticky md:top-9 md:self-start">
-      <div className="mb-4 flex items-center gap-2 px-1 font-semibold md:mb-5 md:px-3" title="एकाग्र: one-pointed focus">
-        <span
-          className={cn("size-1.5 rounded-full", live ? "bg-tok-person" : "bg-destructive")}
-          title={live ? "Live" : "Disconnected. Is ekagra ui still running?"}
-        />
+    <span
+      className={cn("size-2 rounded-full", live ? "bg-tok-person" : "bg-destructive")}
+      title={live ? "Live: updates as soon as your files change" : "Disconnected. Is ekagra ui still running?"}
+    />
+  );
+}
+
+const ORDER: View[] = [...LISTS, "review"];
+
+function Sidebar({ state, view, live, go, onHelp, onWelcome }: NavProps & { onHelp: () => void }) {
+  const item = (v: View) => {
+    const n = v === "review" || v === "done" ? 0 : state.counts[v];
+    return (
+      <Button
+        key={v}
+        variant="ghost"
+        title={DESC[v]}
+        aria-current={view === v ? "page" : undefined}
+        onClick={() => go(v)}
+        className={cn("h-9 w-full justify-start gap-2.5 px-2.5 font-normal text-muted-foreground", view === v && "bg-accent font-medium text-foreground")}
+      >
+        <ListIcon list={v} />
+        <span className="flex-1 text-left">{NAMES[v]}</span>
+        {v === "review" ? (
+          <Kbd>r</Kbd>
+        ) : n ? (
+          <Badge variant="secondary" className="h-5 min-w-5 rounded-full px-1.5 tabular-nums">
+            {n}
+          </Badge>
+        ) : null}
+      </Button>
+    );
+  };
+  return (
+    <aside className="sticky top-0 hidden h-[calc(100svh-var(--demo-bar,0px))] flex-col border-r bg-sidebar p-3 md:flex">
+      <div className="mb-4 flex items-center gap-2 px-2.5 pt-2 font-semibold tracking-tight" title="एकाग्र: one-pointed focus">
+        <LiveDot live={live} />
         ekagra
       </div>
-      <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:flex-col md:gap-0.5 md:px-0">
-        {LISTS.map((l) => item(l, l === "done" ? "" : state.counts[l] || ""))}
-        <Separator className="my-2 hidden md:block" />
-        {item("review", <Kbd className="hidden md:inline-flex">r</Kbd>)}
+      <nav className="flex flex-col gap-0.5">
+        {LISTS.map(item)}
+        <Separator className="my-2" />
+        {item("review")}
       </nav>
-      <div className="mt-6 hidden flex-col items-start gap-1.5 px-3 text-xs text-muted-foreground md:flex">
-        <button type="button" onClick={onHelp} className="underline-offset-2 hover:text-foreground hover:underline">
-          Keyboard shortcuts <Kbd className="ml-1">?</Kbd>
-        </button>
-        <button type="button" onClick={onWelcome} className="underline-offset-2 hover:text-foreground hover:underline">
+      <div className="mt-auto flex flex-col gap-0.5">
+        <Button variant="ghost" size="sm" onClick={onHelp} className="justify-start gap-2.5 px-2.5 font-normal text-muted-foreground">
+          <CircleHelpIcon />
+          Keyboard shortcuts
+          <Kbd className="ml-auto">?</Kbd>
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onWelcome} className="justify-start gap-2.5 px-2.5 font-normal text-muted-foreground">
+          <PlusIcon />
           Getting started
-        </button>
+        </Button>
       </div>
     </aside>
   );
 }
 
+/** Phones and narrow windows: a sticky header with swipeable list chips. */
+function MobileHeader({ state, view, live, go, onWelcome }: NavProps) {
+  const active = useRef<HTMLButtonElement>(null);
+  useEffect(() => active.current?.scrollIntoView?.({ inline: "center", block: "nearest" }), [view]);
+  return (
+    <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-md md:hidden">
+      <div className="flex h-12 items-center justify-between px-4">
+        <div className="flex items-center gap-2 font-semibold tracking-tight">
+          <LiveDot live={live} />
+          ekagra
+        </div>
+        <Button variant="ghost" size="sm" onClick={onWelcome} className="-mr-2 text-muted-foreground">
+          Help
+        </Button>
+      </div>
+      <nav className="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {ORDER.map((v) => {
+          const n = v === "review" || v === "done" ? 0 : state.counts[v];
+          const on = view === v;
+          return (
+            <button
+              key={v}
+              ref={on ? active : undefined}
+              type="button"
+              onClick={() => go(v)}
+              aria-current={on ? "page" : undefined}
+              className={cn(
+                "flex h-9 flex-none items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors",
+                on ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground active:bg-accent",
+              )}
+            >
+              <ListIcon list={v} className="size-4" />
+              {NAMES[v]}
+              {n > 0 && <span className={cn("tabular-nums", on ? "opacity-70" : "text-muted-foreground/70")}>{n}</span>}
+            </button>
+          );
+        })}
+      </nav>
+    </header>
+  );
+}
+
 function TodayCard({ state, actions }: { state: State; actions: RowActions }) {
   const T = state.today;
+  const empty = !T.picked.length && !T.due.length;
   return (
-    <Card className="mb-8 gap-0 px-4 pt-3.5 pb-1.5 shadow-none">
-      <div className="mb-1 flex items-baseline justify-between gap-4">
-        <h2 className="text-sm font-semibold text-muted-foreground">Today</h2>
-        <span className="text-sm text-muted-foreground">{longDate(state.date)}</span>
-      </div>
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="flex flex-row items-baseline justify-between gap-4 px-4 pt-4 pb-2">
+        <CardTitle className="text-base">Today</CardTitle>
+        <CardDescription>{longDate(state.date)}</CardDescription>
+      </CardHeader>
       {T.picked.length > T.limit && (
-        <div className="my-1.5 rounded-md bg-warn/10 px-3 py-1.5 text-sm text-warn">
+        <div className="mx-4 mb-2 rounded-md bg-warn/10 px-3 py-2 text-sm text-warn">
           {T.picked.length} picked. Keep it to {T.limit} so they actually get done.
         </div>
       )}
-      {!T.picked.length && !T.due.length ? (
-        <p className="pt-1 pb-2.5 text-sm text-muted-foreground">
+      {empty ? (
+        <p className="px-4 pb-4 text-sm leading-relaxed text-muted-foreground">
           Your focus for today. Tap the ☆ on up to {T.limit} tasks that would make today a win. Anything due shows up here too.
         </p>
       ) : (
         <>
           {T.picked.length ? (
-            <ul>
+            <ul className="divide-y">
               {T.picked.map((t) => (
                 <TaskRow key={t.id} task={t} today={state.date} compact actions={actions} />
               ))}
             </ul>
           ) : (
-            <p className="pt-1 pb-2 text-sm text-muted-foreground">Tap the ☆ on up to {T.limit} tasks to focus on today.</p>
+            <p className="px-4 pb-3 text-sm text-muted-foreground">Tap the ☆ on up to {T.limit} tasks to focus on today.</p>
           )}
           {T.due.length > 0 && (
             <>
-              <p className="mt-2.5 text-xs text-muted-foreground">Due or overdue</p>
-              <ul>
+              <p className="border-t bg-muted/40 px-4 py-1.5 text-xs font-medium text-muted-foreground">Due or overdue</p>
+              <ul className="divide-y">
                 {T.due.map((t) => (
                   <TaskRow key={t.id} task={t} today={state.date} compact actions={actions} />
                 ))}
@@ -385,8 +456,8 @@ function AddForm({ list, inputRef, onAdded }: { list: List; inputRef: React.RefO
     }
   };
   return (
-    <form onSubmit={submit} autoComplete="off" className="mb-1">
-      <div className="flex gap-2">
+    <form onSubmit={submit} autoComplete="off" className="mb-4">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           ref={inputRef}
           value={title}
@@ -396,30 +467,36 @@ function AddForm({ list, inputRef, onAdded }: { list: List; inputRef: React.RefO
           }}
           placeholder={list === "waiting" ? "Quote from @builder" : "Call @sam about +launch #phone"}
           aria-label="New task"
-          className="min-w-0 flex-1 bg-card"
+          enterKeyHint="done"
+          className="h-10 min-w-0 flex-1 text-base sm:h-9 sm:text-sm"
         />
-        <Input
-          value={due}
-          onChange={(e) => {
-            setDue(e.target.value);
-            setErr("");
-          }}
-          placeholder="Due date"
-          aria-label="Due date (fri, +3d, 2026-12-20)"
-          className="w-24 bg-card sm:w-28"
-        />
-        <Button type="submit" variant="outline">
-          Add
-        </Button>
+        <div className="flex gap-2">
+          <Input
+            value={due}
+            onChange={(e) => {
+              setDue(e.target.value);
+              setErr("");
+            }}
+            placeholder="Due (optional)"
+            aria-label="Due date (fri, +3d, 2026-12-20)"
+            className="h-10 min-w-0 flex-1 text-base sm:h-9 sm:w-32 sm:flex-none sm:text-sm"
+          />
+          <Button type="submit" className="h-10 sm:h-9">
+            <PlusIcon />
+            Add task
+          </Button>
+        </div>
       </div>
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        Optional: <span className="text-tok-person">@person</span> for who it involves, <span className="text-tok-proj">+project</span> to group it,{" "}
-        <span className="text-tok-tag">#tag</span> for anything else. Due date: <code className="font-mono">fri</code>, <code className="font-mono">+3d</code>{" "}
-        or <code className="font-mono">2026-12-20</code>.
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+        <span className="text-tok-person">@person</span> who it involves · <span className="text-tok-proj">+project</span> to group it ·{" "}
+        <span className="text-tok-tag">#tag</span> anything else. Due: <code className="font-mono">fri</code>, <code className="font-mono">+3d</code> or{" "}
+        <code className="font-mono">2026-12-20</code>
       </p>
-      <p role="alert" className="min-h-5 text-sm text-destructive">
-        {err}
-      </p>
+      {err && (
+        <p role="alert" className="mt-1 text-sm text-destructive">
+          {err}
+        </p>
+      )}
     </form>
   );
 }
@@ -435,27 +512,31 @@ function ReviewView({ review, date, actions }: { review: Review | null; date: st
     ["Someday", "Anything you're ready to move to To do?", review.someday, "No maybes parked."],
   ];
   return (
-    <div className="mt-2 space-y-7">
+    <div className="space-y-4">
       {sections.map(([title, hint, list, empty], i) => (
-        <section key={title}>
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-sm font-semibold">
-              <span className="mr-2 text-muted-foreground tabular-nums">{i + 1}</span>
+        <Card key={title} className="gap-0 overflow-hidden py-0">
+          <CardHeader className="gap-1 px-4 pt-4 pb-3">
+            <CardTitle className="flex items-center gap-2.5 text-[15px]">
+              <span className="grid size-6 place-items-center rounded-full bg-muted text-xs text-muted-foreground tabular-nums">{i + 1}</span>
               {title}
-            </h2>
-            <span className="text-sm text-muted-foreground tabular-nums">{list.length || ""}</span>
-          </div>
-          <p className="mb-1.5 text-sm text-muted-foreground">{hint}</p>
+              {list.length > 0 && (
+                <Badge variant="secondary" className="ml-auto rounded-full tabular-nums">
+                  {list.length}
+                </Badge>
+              )}
+            </CardTitle>
+            <CardDescription>{hint}</CardDescription>
+          </CardHeader>
           {list.length ? (
-            <ul>
+            <ul className="divide-y border-t">
               {list.map((t) => (
                 <TaskRow key={t.id} task={t} today={date} actions={actions} />
               ))}
             </ul>
           ) : (
-            <p className="py-2 text-sm text-muted-foreground">{empty}</p>
+            <p className="border-t px-4 py-3 text-sm text-muted-foreground">{empty}</p>
           )}
-        </section>
+        </Card>
       ))}
     </div>
   );

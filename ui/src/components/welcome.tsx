@@ -8,7 +8,7 @@ const MCP_CMD = "claude mcp add ekagra -- ekagra-mcp";
 
 function Step({ n, title, optional, children }: { n: number; title: string; optional?: boolean; children: React.ReactNode }) {
   return (
-    <section className="grid grid-cols-[28px_minmax(0,1fr)] gap-4 pb-9">
+    <section className="grid grid-cols-[24px_minmax(0,1fr)] gap-3 pb-8 sm:grid-cols-[28px_minmax(0,1fr)] sm:gap-4 sm:pb-9">
       <div className="mt-0.5 grid size-6 place-items-center rounded-full border text-xs text-muted-foreground">{n}</div>
       <div>
         <h2 className="mb-1 text-base font-semibold">
@@ -57,8 +57,8 @@ export function Welcome({ dir, onDone }: { dir: string | null; onDone: (added: n
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-6 pt-10 pb-20">
-      <div className="mb-14 flex items-center gap-2 font-semibold">
+    <div className="mx-auto max-w-2xl px-5 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20">
+      <div className="mb-10 flex items-center gap-2 font-semibold sm:mb-14">
         <span className="size-1.5 rounded-full bg-tok-person" />
         ekagra
         <span lang="sa" className="ml-1.5 text-xs font-normal text-muted-foreground">
@@ -66,7 +66,7 @@ export function Welcome({ dir, onDone }: { dir: string | null; onDone: (added: n
         </span>
       </div>
       <h1 className="mb-3 text-3xl font-semibold tracking-tight sm:text-4xl">Get everything out of your head.</h1>
-      <p className="mb-11 text-base text-muted-foreground">
+      <p className="mb-9 text-base text-muted-foreground sm:mb-11">
         Your tasks live in plain markdown files
         {dir && (
           <>
@@ -91,7 +91,7 @@ export function Welcome({ dir, onDone }: { dir: string | null; onDone: (added: n
           }}
           aria-label="Tasks, one per line"
           placeholder={"Reply to Sam about the offsite\nRenew passport\nFix the flaky login test #quick\nQuote from @builder for the deck"}
-          className="bg-card leading-7"
+          className="bg-card text-base leading-7 sm:text-sm"
         />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Button onClick={add} disabled={busy}>
