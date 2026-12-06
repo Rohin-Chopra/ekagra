@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn/ui "neutral" theme, plus three token colours for @person, +project and #tag. */
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.002 90);
+  --foreground: oklch(0.205 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.96 0.002 90);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.96 0.002 90);
+  --muted-foreground: oklch(0.52 0.005 90);
+  --accent: oklch(0.95 0.003 90);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.55 0.2 27);
+  --border: oklch(0.92 0.003 90);
+  --input: oklch(0.92 0.003 90);
+  --ring: oklch(0.6 0.12 260);
+  --warn: oklch(0.6 0.13 70);
+  --star: oklch(0.72 0.15 75);
+  --tok-person: oklch(0.5 0.1 160);
+  --tok-proj: oklch(0.5 0.15 295);
+  --tok-tag: oklch(0.5 0.15 260);
+}
+
+.dark {
+  --background: oklch(0.17 0.002 90);
+  --foreground: oklch(0.93 0.004 90);
+  --card: oklch(0.205 0.002 90);
+  --card-foreground: oklch(0.93 0.004 90);
+  --popover: oklch(0.22 0.002 90);
+  --popover-foreground: oklch(0.93 0.004 90);
+  --primary: oklch(0.93 0.004 90);
+  --primary-foreground: oklch(0.2 0 0);
+  --secondary: oklch(0.26 0.003 90);
+  --secondary-foreground: oklch(0.93 0.004 90);
+  --muted: oklch(0.26 0.003 90);
+  --muted-foreground: oklch(0.68 0.006 90);
+  --accent: oklch(0.25 0.003 90);
+  --accent-foreground: oklch(0.93 0.004 90);
+  --destructive: oklch(0.68 0.17 25);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.7 0.1 260);
+  --warn: oklch(0.78 0.12 75);
+  --star: oklch(0.8 0.14 80);
+  --tok-person: oklch(0.78 0.1 160);
+  --tok-proj: oklch(0.76 0.12 295);
+  --tok-tag: oklch(0.74 0.11 260);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warn: var(--warn);
+  --color-star: var(--star);
+  --color-tok-person: var(--tok-person);
+  --color-tok-proj: var(--tok-proj);
+  --color-tok-tag: var(--tok-tag);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+}

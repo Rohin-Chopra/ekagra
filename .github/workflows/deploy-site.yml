@@ -4,7 +4,7 @@ name: deploy-site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "src/ui/**", "src/core/**", "infra/**", "scripts/build-site.mjs", ".github/workflows/deploy-site.yml"]
+    paths: ["site/**", "ui/**", "src/core/**", "infra/**", "scripts/build-site.mjs", ".github/workflows/deploy-site.yml"]
   workflow_dispatch:
 
 permissions:

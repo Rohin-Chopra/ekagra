@@ -21,15 +21,17 @@ const bundle = await build({
 const demoJs = bundle.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 
 const banner = `<div class="demo-bar"><span><b>Live demo.</b> Changes stay in this browser.</span><span><button id="demo-reset" type="button">Reset</button><a href="/">Install it</a></span></div>
-<style>.demo-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 20px;font-size:13px;border-bottom:1px solid var(--line);background:var(--panel);color:var(--muted)}.demo-bar b{color:var(--text);font-weight:600}.demo-bar button,.demo-bar a{border:0;background:none;padding:0;margin-left:16px;color:var(--accent);font:inherit;cursor:pointer;text-decoration:none}.demo-bar a:hover,.demo-bar button:hover{text-decoration:underline}</style>`;
+<style>.demo-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 20px;font:13px/1.5 ui-sans-serif,system-ui,sans-serif;border-bottom:1px solid var(--border);background:var(--card);color:var(--muted-foreground)}.demo-bar b{color:var(--foreground);font-weight:600}.demo-bar button,.demo-bar a{border:0;background:none;padding:0;margin-left:16px;color:var(--foreground);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}</style>`;
 
-let page = readFileSync(new URL("src/ui/page.html", root), "utf8");
-const marker = '<script>\n"use strict";';
-if (!page.includes(marker) || !page.includes("<body>")) throw new Error("UI page markers not found");
+// The UI is the same single-file build the CLI embeds (ui/dist/index.html). The demo shim is a
+// classic script placed before the app's module script, so it patches fetch/EventSource first.
+let page = readFileSync(new URL("ui/dist/index.html", root), "utf8");
+const head = '<meta charset="utf-8" />';
+if (!page.includes(head) || !page.includes("<body>")) throw new Error("UI page markers not found");
 page = page
   .replace("<title>ekagra</title>", "<title>ekagra · live demo</title>")
-  .replace("<body>", `<body>\n${banner}`)
-  .replace(marker, `<script>${demoJs}</script>\n${marker}`);
+  .replace(head, `${head}\n<script>${demoJs}</script>`)
+  .replace("<body>", `<body>\n${banner}`);
 writeFileSync(new URL("demo/index.html", out), page);
 
 for (const f of ["index.html", "404.html", "robots.txt"]) cpSync(new URL(`site/${f}`, root), new URL(f, out));

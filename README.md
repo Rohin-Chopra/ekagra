@@ -166,7 +166,7 @@ The code is split into three layers. Contributions should keep logic in the core
 - `src/cli.ts`: a thin wrapper around the core.
 - `src/mcp.ts`: a thin wrapper around the core.
 - `src/core/api.ts`: the web UI's JSON API as a pure function, shared by the local server and the browser demo.
-- `src/server.ts` + `src/ui/page.html`: the web UI (plain HTML/JS, embedded at build time).
+- `src/server.ts` + `ui/`: the web UI (React + Tailwind + shadcn/ui, built by Vite into one self-contained HTML file and embedded into the CLI at build time). Run `ekagra ui --no-open` and `npm run dev:ui` to work on it with hot reload.
 - `site/`: landing page and demo entry. `infra/`: Pulumi stack for hosting them.
 
 The CLI and MCP server must behave identically, and keeping both as thin wrappers is how that's guaranteed.

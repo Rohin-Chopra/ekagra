@@ -89,11 +89,14 @@ class DemoEvents {
 }
 (window as unknown as { EventSource: unknown }).EventSource = DemoEvents;
 
-document.getElementById("demo-reset")?.addEventListener("click", () => {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    /* ignore */
-  }
-  location.reload();
+// This script runs in <head>, before the banner exists, so wire the button once the page is parsed.
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("demo-reset")?.addEventListener("click", () => {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      /* ignore */
+    }
+    location.reload();
+  });
 });

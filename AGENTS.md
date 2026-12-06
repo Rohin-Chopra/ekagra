@@ -12,3 +12,9 @@
 - Phrase titles as concrete next actions, verb first.
 - Use `complete_task` for finished work. Only call `delete_task` when the user explicitly asks for a delete.
 - If `pick_today` returns a warning, tell the user and suggest which tasks to drop.
+
+# Web UI
+
+- The UI lives in the `ui/` workspace: React + Tailwind v4 + shadcn/ui. Add components with `npx shadcn@latest add <name>` from inside `ui/`.
+- It builds to a single self-contained `ui/dist/index.html`, which `npm run embed` inlines into `src/ui/page.ts`. Never load external files, fonts or CDNs: the local server's CSP only allows inline scripts and styles, and the app must work offline.
+- The UI only talks to the JSON API in `src/core/api.ts`. The hosted demo answers the same routes in the browser, so keep the UI free of server-only assumptions.
