@@ -27,7 +27,7 @@
     "dist"
   ],
   "scripts": {
-    "embed": "node scripts/embed-ui.mjs",
+    "embed": "npm run build -w @ekagra/ui && node scripts/embed-ui.mjs",
     "prebuild": "npm run embed",
     "build": "tsc",
     "pretest": "npm run embed",
@@ -37,7 +37,8 @@
     "dev:mcp": "tsx src/mcp.ts",
     "prepublishOnly": "npm run build && npm test",
     "build:site": "node scripts/build-site.mjs",
-    "prebuild:site": "npm run embed"
+    "prebuild:site": "npm run embed",
+    "dev:ui": "npm run dev -w @ekagra/ui"
   },
   "keywords": [
     "productivity",
@@ -65,5 +66,8 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "workspaces": [
+    "ui"
+  ]
 }
