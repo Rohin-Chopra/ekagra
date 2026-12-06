@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Rohin-Chopra/ekagra/compare/v0.2.0...v0.3.0) (2026-12-06)
+
+
+### Features
+
+* **ui:** rebuild the web UI with shadcn/ui ([#2](https://github.com/Rohin-Chopra/ekagra/issues/2)) ([f96da4f](https://github.com/Rohin-Chopra/ekagra/commit/f96da4f9a34ebff0003fb043dd17d97da4c3eb19))
+
 ## [0.2.0](https://github.com/Rohin-Chopra/ekagra/compare/v0.1.0...v0.2.0) (2026-12-06)
 
 
