@@ -6,12 +6,13 @@ import { Command } from "commander";
 import { Ekagra, type TaskView } from "./core/ekagra.js";
 import { Store, resolveDir } from "./core/store.js";
 import { BUCKETS, BUCKET_TITLES, type Bucket, isBucket } from "./core/task.js";
+import { VERSION } from "./version.js";
 
 const program = new Command();
 program
   .name("ekagra")
   .description("ekagra: local-first tasks in plain markdown. Capture fast, decide later, review weekly.")
-  .version("0.1.0")
+  .version(VERSION)
   .option("--dir <path>", "task folder (default: $EKAGRA_DIR or ~/.ekagra)")
   .option("--json", "machine-readable output");
 
