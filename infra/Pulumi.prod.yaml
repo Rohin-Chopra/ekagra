@@ -3,5 +3,5 @@ config:
   ekagra-site:zoneName: rohinchopra.com
   ekagra-site:subdomain: ekagra
   ekagra-site:siteDir: ../site/dist
-secretsprovider: awskms://alias/ekagra-pulumi?region=ap-southeast-4
-encryptedkey: AQICAHjY+97peiGCIb8qe27OZzmO4BmNvt8dvS1aT1oNMpiV8QGpKX09sXaLH+sIWFIxN1ToAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMTyeL54ZAtAMOfRCIAgEQgDsyRmw61p/tCbkmIlk9Wtb0HFrYZMruAEGC0JYEWhj4KAEwMYl/wFe2h2DM0PzHosrMBQ0rRocwQVziEQ==
+secretsprovider: awskms://alias/personal-website-pulumi?region=ap-southeast-2
+encryptedkey: AQICAHgY8daSZxvqu78h8R5G57BpmynaQrwCFhp+NCjarmyzLAEvBogmnZIS7tFDLGJmArcfAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMWoTeT4z+KoWKV2RJAgEQgDtvnWlDuDAa59CoCP7gGnY3RlZof52rr1ItJZfYgo6pJH6+BmDktK/e2X7oD5AySLtFq1VCbfcH/kpcwA==
